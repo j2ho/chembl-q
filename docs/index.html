@@ -67,6 +67,14 @@ h2 {
 h3 { font-family: var(--h); font-weight: 600; font-size: 1.02rem; margin: 2.6rem 0 .8rem; }
 .abstract { max-width: var(--text); margin-inline: auto; text-align: justify; hyphens: auto; }
 .note { font-family: var(--h); font-size: .87rem; color: var(--muted); line-height: 1.55; }
+details.more { margin-top: .55rem; }
+details.more > summary { display: inline-block; cursor: pointer; list-style: none;
+  font-family: var(--m); font-size: .76rem; letter-spacing: .02em; color: var(--accent);
+  border-bottom: 1px dashed var(--rule-2); }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "+ "; }
+details.more[open] > summary::before { content: "\2212 "; }
+details.more > p { margin-top: .65rem; }
 
 /* figures and tables */
 figure { margin: 2.2rem 0 0; }
@@ -213,9 +221,10 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
   <nav class="rail" aria-label="Sections">
     <ol>
       <li><a href="#abstract">Abstract</a></li>
-      <li><a href="#problem">The problem</a></li>
+      <li><a href="#problem">Benchmarks in training sets</a></li>
       <li><a href="#method">How the split is made</a></li>
-      <li><a href="#results">What overlap remains</a></li>
+      <li><a href="#results">The overlap that remains</a></li>
+      <li><a href="#benchmark">The benchmark set</a></li>
       <li><a href="#release">What is released</a></li>
       <li><a href="#usage">Rebuilding it</a></li>
       <li><a href="#cite">Citation</a></li>
@@ -258,13 +267,13 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
         7,913 actives and 234,442 decoys, a median of 17 actives per target. That is 29% of the
         held-out targets and 95% of the compounds, because 208 of the 425 have exactly one
         active, where a per-target AUC can only be 0 or 1. All 425 ship; two narrower subsets
-        are flagged. <a href="#release">What is released &rarr;</a>
+        are flagged. <a href="#benchmark">The benchmark set &rarr;</a>
       </p>
     </div>
   </section>
 
   <section id="problem">
-    <h2>The benchmarks are inside the training sets</h2>
+    <h2>Existing benchmarks are already in the training sets</h2>
     <div class="text">
       <p>
         We put DUD-E, DEKOIS&nbsp;2.0, LIT-PCBA and ChEMBL-Q through one code path against four
@@ -278,6 +287,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
       </p>
     </div>
 
+    <h3>Protein</h3>
     <figure>
       <div class="scroll"><table>
         <caption>Table 1. Targets with a sequence homolog in the training set, at 0.4 identity
@@ -292,6 +302,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
       </table></div>
     </figure>
 
+    <h3>Pocket</h3>
     <figure>
       <div class="scroll"><table>
         <caption>Table 2. Targets with a training pocket within 1&nbsp;&Aring;, median distance in brackets.</caption>
@@ -401,7 +412,9 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
   </section>
 
   <section id="results">
-    <h2>What the overlap that remains looks like</h2>
+    <h2>The overlap that remains</h2>
+
+    <h3>Pockets</h3>
     <div class="text">
       <p>
         380 of the 425 benchmark targets yield a superposition against PDBbind or BioLiP that
@@ -498,16 +511,13 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
     </figure>
   </section>
 
-  <section id="release">
-    <h2>What is released, and what to score on</h2>
+  <section id="benchmark">
+    <h2>The benchmark set</h2>
     <div class="text">
       <p>
-        The download is one tarball of the built dataset. Inside it,
-        <code>benchmark/</code> is the part you need to evaluate a model: a labeled
-        screening list per target, with SMILES, so nothing has to be reconstructed and no
-        Python pickle has to be opened. It is 22&nbsp;MB on its own, against roughly
-        49&nbsp;GB with the superposed structures, so the two are published separately.
-        <!-- TODO: fill in the archive DOI and link once uploaded -->
+        Everything needed to score a model is two kinds of file: one table of targets and
+        one labeled screening list per target, both TSV with SMILES, so nothing has to be
+        reconstructed and no Python pickle has to be opened.
       </p>
     </div>
 <div class="text"><pre>benchmark/targets.tsv           <span class="c">425 rows: counts, pocket overlap, subset flags,</span>
@@ -517,7 +527,8 @@ benchmark/screen/{UniProt}.tsv  <span class="c">chembl_id, label, smiles, decoy_
 <span class="c">label = active   | a binder, exact measurement at or below 10 uM</span>
 <span class="c">        decoy    | assumed non-binder, an active of a dissimilar receptor</span>
 <span class="c">        inactive | measured non-binder</span></pre></div>
-    <div class="text" style="margin-top:1.6rem">
+    <h3>Which targets to score on</h3>
+    <div class="text">
       <p>
         <strong>Score on the 125 targets with at least five actives</strong>
         (<code>pass_reps5</code>). That is 29% of the held-out targets and 95% of the
@@ -542,47 +553,47 @@ everything held out                 425    8,367   247,213        2        4,980
 at least 5 actives  <span class="c">(primary)</span>     125    7,913   234,442       17        4,680  2.0%
   + no pocket within 1 A             97    6,120   180,932       17        3,260  1.8%
 strict                               52    3,343    98,305     22.5        2,443  2.5%</pre></div>
-    <figure>
+    <h3>Potency of the actives</h3>
+    <figure style="margin-top:1.2rem">
       <div style="max-width:780px;margin-inline:auto"><div class="scroll"><div style="min-width:560px">
-        <div class="plot-key">Potency of the actives, share per 0.125 pChEMBL bin
-          <span class="s">targets and actives: LIT-PCBA 15, 10,032 &middot; ChEMBL-Q benchmark
-            123, 7,892 &middot; ChEMBL-Q train 1,081, 97,685 &middot; DUD-E 101, 19,395</span></div>
+        <div class="plot-key">Potency of the actives
+          <span class="s">each curve covers 100% of its own set &middot; targets and actives:
+            LIT-PCBA 15, 10,032 &middot; ChEMBL-Q benchmark 123, 7,892 &middot; ChEMBL-Q train
+            1,081, 97,685 &middot; DUD-E 101, 19,395</span></div>
         <svg viewBox="0 0 626 222" width="100%" role="img" aria-label="Potency of DUD-E and LIT-PCBA actives against ChEMBL-Q training actives and the 123 benchmark targets"><line class="ax" x1="40" y1="190" x2="586" y2="190"/><line x1="149.2" y1="22" x2="149.2" y2="190" stroke="var(--rule-2)" stroke-width="1" stroke-dasharray="2 3"/><text class="lbl" style="font-size:8px" x="153.2" y="29">10 µM cutoff</text><line class="tick" x1="76.4" y1="190" x2="76.4" y2="194"/><text class="lbl" x="76.4" y="204" text-anchor="middle">4</text><text class="lbl" style="font-size:8px" x="76.4" y="216" text-anchor="middle">100 µM</text><line class="tick" x1="149.2" y1="190" x2="149.2" y2="194"/><text class="lbl" x="149.2" y="204" text-anchor="middle">5</text><text class="lbl" style="font-size:8px" x="149.2" y="216" text-anchor="middle">10 µM</text><line class="tick" x1="222.0" y1="190" x2="222.0" y2="194"/><text class="lbl" x="222.0" y="204" text-anchor="middle">6</text><text class="lbl" style="font-size:8px" x="222.0" y="216" text-anchor="middle">1 µM</text><line class="tick" x1="294.8" y1="190" x2="294.8" y2="194"/><text class="lbl" x="294.8" y="204" text-anchor="middle">7</text><text class="lbl" style="font-size:8px" x="294.8" y="216" text-anchor="middle">100 nM</text><line class="tick" x1="367.6" y1="190" x2="367.6" y2="194"/><text class="lbl" x="367.6" y="204" text-anchor="middle">8</text><text class="lbl" style="font-size:8px" x="367.6" y="216" text-anchor="middle">10 nM</text><line class="tick" x1="440.4" y1="190" x2="440.4" y2="194"/><text class="lbl" x="440.4" y="204" text-anchor="middle">9</text><text class="lbl" style="font-size:8px" x="440.4" y="216" text-anchor="middle">1 nM</text><line class="tick" x1="513.2" y1="190" x2="513.2" y2="194"/><text class="lbl" x="513.2" y="204" text-anchor="middle">10</text><text class="lbl" style="font-size:8px" x="513.2" y="216" text-anchor="middle">100 pM</text><line class="tick" x1="586.0" y1="190" x2="586.0" y2="194"/><text class="lbl" x="586.0" y="204" text-anchor="middle">11</text><text class="lbl" style="font-size:8px" x="586.0" y="216" text-anchor="middle">10 pM</text><text class="lbl" x="35" y="193.0" text-anchor="end">0%</text><text class="lbl" x="35" y="141.3" text-anchor="end">4%</text><text class="lbl" x="35" y="89.6" text-anchor="end">8%</text><text class="lbl" x="35" y="37.9" text-anchor="end">12%</text><path class="ln" style="stroke:var(--cyan);stroke-width:1.5;opacity:.8" d="M40.0,190.0L41.8,190.0L43.6,190.0L45.5,190.0L47.3,189.9L49.1,189.9L50.9,189.9L52.7,189.9L54.6,189.9L56.4,189.8L58.2,189.8L60.0,189.7L61.8,189.7L63.7,189.5L65.5,189.4L67.3,189.2L69.1,188.9L70.9,188.5L72.8,188.1L74.6,187.4L76.4,186.7L78.2,185.7L80.0,184.5L81.9,183.0L83.7,181.3L85.5,179.2L87.3,176.7L89.1,173.9L91.0,170.7L92.8,167.1L94.6,163.1L96.4,158.6L98.2,153.6L100.1,148.3L101.9,142.6L103.7,136.5L105.5,130.1L107.3,123.4L109.2,116.5L111.0,109.4L112.8,102.3L114.6,95.3L116.4,88.3L118.3,81.5L120.1,74.9L121.9,68.7L123.7,62.9L125.5,57.6L127.4,52.9L129.2,48.8L131.0,45.4L132.8,42.7L134.6,40.9L136.5,40.0L138.3,39.9L140.1,40.7L141.9,42.4L143.7,44.8L145.6,48.1L147.4,52.0L149.2,56.6L151.0,61.6L152.8,66.9L154.7,72.5L156.5,78.2L158.3,83.9L160.1,89.5L161.9,94.9L163.8,100.0L165.6,104.7L167.4,109.1L169.2,113.0L171.0,116.6L172.9,119.7L174.7,122.5L176.5,125.0L178.3,127.1L180.1,129.0L182.0,130.8L183.8,132.4L185.6,133.9L187.4,135.3L189.2,136.7L191.1,138.1L192.9,139.5L194.7,141.0L196.5,142.5L198.3,144.1L200.2,145.6L202.0,147.2L203.8,148.8L205.6,150.4L207.4,152.0L209.3,153.5L211.1,155.0L212.9,156.5L214.7,157.9L216.5,159.2L218.4,160.4L220.2,161.6L222.0,162.7L223.8,163.8L225.6,164.8L227.5,165.7L229.3,166.7L231.1,167.6L232.9,168.4L234.7,169.3L236.6,170.1L238.4,170.9L240.2,171.6L242.0,172.4L243.8,173.2L245.7,173.9L247.5,174.6L249.3,175.3L251.1,176.0L252.9,176.7L254.8,177.4L256.6,178.0L258.4,178.6L260.2,179.2L262.0,179.8L263.9,180.3L265.7,180.8L267.5,181.3L269.3,181.8L271.1,182.3L273.0,182.8L274.8,183.2L276.6,183.6L278.4,184.0L280.2,184.3L282.1,184.7L283.9,185.0L285.7,185.2L287.5,185.5L289.3,185.7L291.2,185.9L293.0,186.1L294.8,186.3L296.6,186.4L298.4,186.5L300.3,186.7L302.1,186.8L303.9,186.9L305.7,187.1L307.5,187.2L309.4,187.3L311.2,187.5L313.0,187.6L314.8,187.7L316.6,187.9L318.5,188.0L320.3,188.1L322.1,188.2L323.9,188.4L325.7,188.5L327.6,188.6L329.4,188.7L331.2,188.8L333.0,188.9L334.8,189.0L336.7,189.1L338.5,189.1L340.3,189.2L342.1,189.3L343.9,189.3L345.8,189.4L347.6,189.4L349.4,189.5L351.2,189.5L353.0,189.6L354.9,189.6L356.7,189.6L358.5,189.7L360.3,189.7L362.1,189.7L364.0,189.7L365.8,189.7L367.6,189.8L369.4,189.8L371.2,189.8L373.1,189.8L374.9,189.8L376.7,189.9L378.5,189.9L380.3,189.9L382.2,189.9L384.0,189.9L385.8,189.9L387.6,189.9L389.4,189.9L391.3,189.9L393.1,189.9L394.9,189.9L396.7,189.9L398.5,189.9L400.4,189.9L402.2,189.9L404.0,190.0L405.8,190.0L407.6,190.0L409.5,190.0L411.3,190.0L413.1,190.0L414.9,190.0L416.7,190.0L418.6,190.0L420.4,190.0L422.2,190.0L424.0,190.0L425.8,190.0L427.7,190.0L429.5,190.0L431.3,190.0L433.1,190.0L434.9,190.0L436.8,190.0L438.6,190.0L440.4,190.0L442.2,190.0L444.0,190.0L445.9,190.0L447.7,190.0L449.5,190.0L451.3,190.0L453.1,190.0L455.0,190.0L456.8,190.0L458.6,190.0L460.4,190.0L462.2,190.0L464.1,190.0L465.9,190.0L467.7,190.0L469.5,190.0L471.3,190.0L473.2,190.0L475.0,190.0L476.8,190.0L478.6,190.0L480.4,190.0L482.3,190.0L484.1,190.0L485.9,190.0L487.7,190.0L489.5,190.0L491.4,190.0L493.2,190.0L495.0,190.0L496.8,190.0L498.6,190.0L500.5,190.0L502.3,190.0L504.1,190.0L505.9,190.0L507.7,190.0L509.6,190.0L511.4,190.0L513.2,190.0L515.0,190.0L516.8,190.0L518.7,190.0L520.5,190.0L522.3,190.0L524.1,190.0L525.9,190.0L527.8,190.0L529.6,190.0L531.4,190.0L533.2,190.0L535.0,190.0L536.9,190.0L538.7,190.0L540.5,190.0L542.3,190.0L544.1,190.0L546.0,190.0L547.8,190.0L549.6,190.0L551.4,190.0L553.2,190.0L555.1,190.0L556.9,190.0L558.7,190.0L560.5,190.0L562.3,190.0L564.2,190.0L566.0,190.0L567.8,190.0L569.6,190.0L571.4,190.0L573.3,190.0L575.1,190.0L576.9,190.0L578.7,190.0L580.5,190.0L582.4,190.0L584.2,190.0L586.0,190.0"/><path class="ln" style="stroke:var(--red);stroke-width:1.5;opacity:.8" d="M40.0,190.0L41.8,190.0L43.6,189.9L45.5,189.9L47.3,189.9L49.1,189.9L50.9,189.9L52.7,189.9L54.6,189.9L56.4,189.9L58.2,189.9L60.0,189.9L61.8,189.9L63.7,189.9L65.5,189.9L67.3,189.9L69.1,189.9L70.9,189.9L72.8,189.8L74.6,189.8L76.4,189.8L78.2,189.8L80.0,189.8L81.9,189.8L83.7,189.8L85.5,189.7L87.3,189.7L89.1,189.7L91.0,189.7L92.8,189.7L94.6,189.7L96.4,189.7L98.2,189.7L100.1,189.7L101.9,189.7L103.7,189.7L105.5,189.7L107.3,189.6L109.2,189.6L111.0,189.6L112.8,189.6L114.6,189.6L116.4,189.5L118.3,189.5L120.1,189.5L121.9,189.5L123.7,189.4L125.5,189.4L127.4,189.4L129.2,189.3L131.0,189.3L132.8,189.3L134.6,189.2L136.5,189.2L138.3,189.2L140.1,189.1L141.9,189.1L143.7,189.1L145.6,189.0L147.4,189.0L149.2,189.0L151.0,188.9L152.8,188.9L154.7,188.8L156.5,188.8L158.3,188.8L160.1,188.7L161.9,188.7L163.8,188.7L165.6,188.6L167.4,188.6L169.2,188.5L171.0,188.5L172.9,188.4L174.7,188.4L176.5,188.3L178.3,188.3L180.1,188.3L182.0,188.2L183.8,188.1L185.6,188.1L187.4,188.0L189.2,187.9L191.1,187.8L192.9,187.6L194.7,187.4L196.5,187.1L198.3,186.7L200.2,186.2L202.0,185.6L203.8,184.9L205.6,183.9L207.4,182.8L209.3,181.5L211.1,179.9L212.9,178.2L214.7,176.3L216.5,174.1L218.4,171.9L220.2,169.5L222.0,167.0L223.8,164.5L225.6,162.0L227.5,159.6L229.3,157.3L231.1,155.1L232.9,153.1L234.7,151.3L236.6,149.7L238.4,148.3L240.2,147.2L242.0,146.2L243.8,145.3L245.7,144.6L247.5,144.1L249.3,143.6L251.1,143.2L252.9,142.9L254.8,142.7L256.6,142.4L258.4,142.2L260.2,142.0L262.0,141.8L263.9,141.6L265.7,141.4L267.5,141.3L269.3,141.1L271.1,141.0L273.0,140.9L274.8,140.8L276.6,140.8L278.4,140.7L280.2,140.6L282.1,140.5L283.9,140.4L285.7,140.3L287.5,140.1L289.3,139.9L291.2,139.7L293.0,139.5L294.8,139.3L296.6,139.0L298.4,138.7L300.3,138.5L302.1,138.2L303.9,137.9L305.7,137.7L307.5,137.5L309.4,137.3L311.2,137.1L313.0,136.9L314.8,136.8L316.6,136.6L318.5,136.5L320.3,136.3L322.1,136.2L323.9,136.1L325.7,136.0L327.6,135.8L329.4,135.7L331.2,135.6L333.0,135.6L334.8,135.5L336.7,135.5L338.5,135.5L340.3,135.5L342.1,135.6L343.9,135.6L345.8,135.7L347.6,135.8L349.4,136.0L351.2,136.1L353.0,136.2L354.9,136.4L356.7,136.5L358.5,136.7L360.3,136.8L362.1,137.0L364.0,137.1L365.8,137.3L367.6,137.6L369.4,137.8L371.2,138.1L373.1,138.4L374.9,138.8L376.7,139.2L378.5,139.7L380.3,140.2L382.2,140.7L384.0,141.2L385.8,141.7L387.6,142.3L389.4,142.8L391.3,143.4L393.1,143.9L394.9,144.5L396.7,145.1L398.5,145.7L400.4,146.4L402.2,147.1L404.0,147.8L405.8,148.5L407.6,149.3L409.5,150.1L411.3,150.9L413.1,151.7L414.9,152.5L416.7,153.3L418.6,154.1L420.4,154.8L422.2,155.5L424.0,156.1L425.8,156.7L427.7,157.3L429.5,157.8L431.3,158.3L433.1,158.8L434.9,159.3L436.8,159.9L438.6,160.4L440.4,161.0L442.2,161.7L444.0,162.5L445.9,163.3L447.7,164.1L449.5,165.1L451.3,166.0L453.1,167.0L455.0,168.0L456.8,169.0L458.6,169.9L460.4,170.9L462.2,171.7L464.1,172.6L465.9,173.4L467.7,174.2L469.5,174.9L471.3,175.6L473.2,176.3L475.0,176.9L476.8,177.6L478.6,178.1L480.4,178.7L482.3,179.2L484.1,179.8L485.9,180.2L487.7,180.7L489.5,181.1L491.4,181.6L493.2,181.9L495.0,182.3L496.8,182.6L498.6,182.9L500.5,183.2L502.3,183.5L504.1,183.7L505.9,183.9L507.7,184.1L509.6,184.3L511.4,184.5L513.2,184.7L515.0,184.8L516.8,185.0L518.7,185.2L520.5,185.4L522.3,185.6L524.1,185.8L525.9,186.0L527.8,186.2L529.6,186.3L531.4,186.5L533.2,186.7L535.0,186.9L536.9,187.0L538.7,187.2L540.5,187.3L542.3,187.5L544.1,187.6L546.0,187.7L547.8,187.8L549.6,187.9L551.4,187.9L553.2,188.0L555.1,188.1L556.9,188.2L558.7,188.2L560.5,188.3L562.3,188.3L564.2,188.4L566.0,188.5L567.8,188.6L569.6,188.6L571.4,188.7L573.3,188.8L575.1,188.9L576.9,189.0L578.7,189.0L580.5,189.1L582.4,189.2L584.2,189.3L586.0,189.3"/><path class="ln" style="stroke:var(--qtint);stroke-width:1;opacity:.30" d="M149.2,190.0L149.2,155.6L158.3,155.6L158.3,158.1L167.4,158.1L167.4,147.5L176.5,147.5L176.5,155.6L185.6,155.6L185.6,147.0L194.7,147.0L194.7,156.4L203.8,156.4L203.8,150.8L212.9,150.8L212.9,156.9L222.0,156.9L222.0,135.0L231.1,135.0L231.1,149.0L240.2,149.0L240.2,133.1L249.3,133.1L249.3,151.5L258.4,151.5L258.4,139.3L267.5,139.3L267.5,153.3L276.6,153.3L276.6,150.1L285.7,150.1L285.7,151.6L294.8,151.6L294.8,138.2L303.9,138.2L303.9,150.0L313.0,150.0L313.0,140.3L322.1,140.3L322.1,150.6L331.2,150.6L331.2,142.3L340.3,142.3L340.3,156.6L349.4,156.6L349.4,154.4L358.5,154.4L358.5,160.7L367.6,160.7L367.6,145.9L376.7,145.9L376.7,157.0L385.8,157.0L385.8,158.2L394.9,158.2L394.9,161.4L404.0,161.4L404.0,162.0L413.1,162.0L413.1,162.7L422.2,162.7L422.2,175.3L431.3,175.3L431.3,178.0L440.4,178.0L440.4,163.5L449.5,163.5L449.5,177.7L458.6,177.7L458.6,177.9L467.7,177.9L467.7,180.9L476.8,180.9L476.8,181.3L485.9,181.3L485.9,182.5L495.0,182.5L495.0,186.6L504.1,186.6L504.1,187.5L513.2,187.5L513.2,185.3L522.3,185.3L522.3,187.9L531.4,187.9L531.4,188.3L540.5,188.3L540.5,188.4L549.6,188.4L549.6,188.9L558.7,188.9L558.7,188.6L567.8,188.6L567.8,189.4L576.9,189.4L576.9,188.6L586.0,188.6L586.0,190.0"/><path class="ln" style="stroke:var(--accent);stroke-width:1;opacity:.30" d="M149.2,190.0L149.2,139.4L158.3,139.4L158.3,141.0L167.4,141.0L167.4,116.6L176.5,116.6L176.5,138.9L185.6,138.9L185.6,130.2L194.7,130.2L194.7,145.5L203.8,145.5L203.8,139.7L212.9,139.7L212.9,144.2L222.0,144.2L222.0,128.1L231.1,128.1L231.1,149.7L240.2,149.7L240.2,106.3L249.3,106.3L249.3,155.0L258.4,155.0L258.4,139.1L267.5,139.1L267.5,152.5L276.6,152.5L276.6,155.6L285.7,155.6L285.7,164.6L294.8,164.6L294.8,136.1L303.9,136.1L303.9,163.6L313.0,163.6L313.0,160.4L322.1,160.4L322.1,164.9L331.2,164.9L331.2,161.0L340.3,161.0L340.3,166.3L349.4,166.3L349.4,162.5L358.5,162.5L358.5,165.6L367.6,165.6L367.6,158.6L376.7,158.6L376.7,163.5L385.8,163.5L385.8,165.1L394.9,165.1L394.9,169.7L404.0,169.7L404.0,168.1L413.1,168.1L413.1,166.9L422.2,166.9L422.2,174.6L431.3,174.6L431.3,179.4L440.4,179.4L440.4,171.5L449.5,171.5L449.5,178.4L458.6,178.4L458.6,176.4L467.7,176.4L467.7,183.0L476.8,183.0L476.8,180.5L485.9,180.5L485.9,181.6L495.0,181.6L495.0,187.5L504.1,187.5L504.1,187.9L513.2,187.9L513.2,183.3L522.3,183.3L522.3,188.9L531.4,188.9L531.4,188.7L540.5,188.7L540.5,189.0L549.6,189.0L549.6,189.2L558.7,189.2L558.7,189.7L567.8,189.7L567.8,190.0L576.9,190.0L576.9,189.5L586.0,189.5L586.0,190.0"/><path class="ln" style="stroke:var(--qtint);stroke-width:2.6;stroke-dasharray:5 2.5" d="M40.0,190.0L41.8,190.0L43.6,190.0L45.5,190.0L47.3,190.0L49.1,190.0L50.9,190.0L52.7,190.0L54.6,190.0L56.4,190.0L58.2,190.0L60.0,190.0L61.8,190.0L63.7,190.0L65.5,190.0L67.3,190.0L69.1,190.0L70.9,190.0L72.8,190.0L74.6,190.0L76.4,190.0L78.2,190.0L80.0,190.0L81.9,190.0L83.7,190.0L85.5,190.0L87.3,190.0L89.1,190.0L91.0,190.0L92.8,190.0L94.6,190.0L96.4,190.0L98.2,190.0L100.1,190.0L101.9,190.0L103.7,190.0L105.5,190.0L107.3,190.0L109.2,190.0L111.0,189.9L112.8,189.9L114.6,189.9L116.4,189.8L118.3,189.7L120.1,189.6L121.9,189.4L123.7,189.1L125.5,188.8L127.4,188.4L129.2,187.9L131.0,187.3L132.8,186.5L134.6,185.5L136.5,184.4L138.3,183.2L140.1,181.7L141.9,180.1L143.7,178.4L145.6,176.5L147.4,174.5L149.2,172.5L151.0,170.4L152.8,168.4L154.7,166.3L156.5,164.4L158.3,162.6L160.1,160.9L161.9,159.4L163.8,158.0L165.6,156.8L167.4,155.8L169.2,155.0L171.0,154.3L172.9,153.7L174.7,153.3L176.5,152.9L178.3,152.7L180.1,152.5L182.0,152.4L183.8,152.3L185.6,152.2L187.4,152.2L189.2,152.2L191.1,152.2L192.9,152.1L194.7,152.1L196.5,152.1L198.3,152.0L200.2,151.9L202.0,151.7L203.8,151.5L205.6,151.3L207.4,151.0L209.3,150.6L211.1,150.2L212.9,149.8L214.7,149.3L216.5,148.7L218.4,148.2L220.2,147.6L222.0,147.0L223.8,146.4L225.6,145.8L227.5,145.2L229.3,144.7L231.1,144.2L232.9,143.8L234.7,143.4L236.6,143.2L238.4,143.0L240.2,142.9L242.0,142.9L243.8,143.0L245.7,143.1L247.5,143.4L249.3,143.6L251.1,144.0L252.9,144.3L254.8,144.7L256.6,145.2L258.4,145.6L260.2,146.0L262.0,146.4L263.9,146.8L265.7,147.2L267.5,147.6L269.3,147.9L271.1,148.2L273.0,148.4L274.8,148.6L276.6,148.7L278.4,148.7L280.2,148.7L282.1,148.7L283.9,148.5L285.7,148.3L287.5,148.1L289.3,147.8L291.2,147.5L293.0,147.2L294.8,146.9L296.6,146.5L298.4,146.2L300.3,145.9L302.1,145.7L303.9,145.4L305.7,145.2L307.5,145.1L309.4,145.0L311.2,145.0L313.0,145.0L314.8,145.0L316.6,145.2L318.5,145.4L320.3,145.6L322.1,145.9L323.9,146.3L325.7,146.6L327.6,147.1L329.4,147.5L331.2,148.0L333.0,148.6L334.8,149.1L336.7,149.6L338.5,150.2L340.3,150.7L342.1,151.3L343.9,151.8L345.8,152.3L347.6,152.7L349.4,153.1L351.2,153.5L353.0,153.8L354.9,154.0L356.7,154.2L358.5,154.4L360.3,154.5L362.1,154.6L364.0,154.6L365.8,154.7L367.6,154.7L369.4,154.8L371.2,154.9L373.1,155.0L374.9,155.1L376.7,155.2L378.5,155.4L380.3,155.7L382.2,156.0L384.0,156.3L385.8,156.7L387.6,157.1L389.4,157.6L391.3,158.1L393.1,158.6L394.9,159.1L396.7,159.7L398.5,160.3L400.4,160.9L402.2,161.6L404.0,162.2L405.8,162.9L407.6,163.5L409.5,164.2L411.3,164.9L413.1,165.5L414.9,166.1L416.7,166.8L418.6,167.3L420.4,167.9L422.2,168.4L424.0,168.9L425.8,169.4L427.7,169.8L429.5,170.2L431.3,170.6L433.1,171.0L434.9,171.3L436.8,171.6L438.6,172.0L440.4,172.3L442.2,172.7L444.0,173.0L445.9,173.4L447.7,173.9L449.5,174.3L451.3,174.8L453.1,175.2L455.0,175.7L456.8,176.2L458.6,176.7L460.4,177.2L462.2,177.7L464.1,178.1L465.9,178.6L467.7,179.0L469.5,179.4L471.3,179.9L473.2,180.3L475.0,180.6L476.8,181.0L478.6,181.4L480.4,181.7L482.3,182.1L484.1,182.4L485.9,182.7L487.7,183.1L489.5,183.4L491.4,183.7L493.2,184.0L495.0,184.3L496.8,184.5L498.6,184.8L500.5,185.1L502.3,185.3L504.1,185.5L505.9,185.7L507.7,185.9L509.6,186.1L511.4,186.3L513.2,186.5L515.0,186.6L516.8,186.8L518.7,186.9L520.5,187.1L522.3,187.2L524.1,187.3L525.9,187.4L527.8,187.6L529.6,187.7L531.4,187.8L533.2,187.9L535.0,188.0L536.9,188.1L538.7,188.1L540.5,188.2L542.3,188.3L544.1,188.4L546.0,188.4L547.8,188.5L549.6,188.6L551.4,188.6L553.2,188.7L555.1,188.7L556.9,188.8L558.7,188.8L560.5,188.9L562.3,188.9L564.2,188.9L566.0,189.0L567.8,189.0L569.6,189.0L571.4,189.1L573.3,189.1L575.1,189.2L576.9,189.2L578.7,189.2L580.5,189.3L582.4,189.3L584.2,189.4L586.0,189.4"/><path class="ln" style="stroke:var(--accent);stroke-width:2.6" d="M40.0,190.0L41.8,190.0L43.6,190.0L45.5,190.0L47.3,190.0L49.1,190.0L50.9,190.0L52.7,190.0L54.6,190.0L56.4,190.0L58.2,190.0L60.0,190.0L61.8,190.0L63.7,190.0L65.5,190.0L67.3,190.0L69.1,190.0L70.9,190.0L72.8,190.0L74.6,190.0L76.4,190.0L78.2,190.0L80.0,190.0L81.9,190.0L83.7,190.0L85.5,190.0L87.3,190.0L89.1,190.0L91.0,190.0L92.8,190.0L94.6,190.0L96.4,190.0L98.2,190.0L100.1,190.0L101.9,190.0L103.7,190.0L105.5,190.0L107.3,190.0L109.2,190.0L111.0,189.9L112.8,189.9L114.6,189.8L116.4,189.7L118.3,189.6L120.1,189.4L121.9,189.1L123.7,188.8L125.5,188.3L127.4,187.7L129.2,187.0L131.0,186.0L132.8,184.8L134.6,183.4L136.5,181.8L138.3,179.8L140.1,177.6L141.9,175.1L143.7,172.3L145.6,169.4L147.4,166.2L149.2,162.9L151.0,159.6L152.8,156.2L154.7,152.9L156.5,149.8L158.3,146.8L160.1,144.0L161.9,141.6L163.8,139.4L165.6,137.6L167.4,136.1L169.2,134.9L171.0,134.1L172.9,133.5L174.7,133.3L176.5,133.2L178.3,133.3L180.1,133.6L182.0,134.0L183.8,134.4L185.6,135.0L187.4,135.5L189.2,136.0L191.1,136.6L192.9,137.1L194.7,137.6L196.5,138.0L198.3,138.4L200.2,138.7L202.0,138.9L203.8,139.1L205.6,139.2L207.4,139.2L209.3,139.1L211.1,139.0L212.9,138.8L214.7,138.5L216.5,138.2L218.4,137.8L220.2,137.4L222.0,136.9L223.8,136.4L225.6,135.9L227.5,135.4L229.3,135.0L231.1,134.6L232.9,134.3L234.7,134.1L236.6,134.0L238.4,134.1L240.2,134.3L242.0,134.7L243.8,135.3L245.7,136.1L247.5,136.9L249.3,137.9L251.1,139.0L252.9,140.2L254.8,141.3L256.6,142.5L258.4,143.7L260.2,144.8L262.0,145.8L263.9,146.8L265.7,147.7L267.5,148.6L269.3,149.3L271.1,150.0L273.0,150.6L274.8,151.1L276.6,151.6L278.4,152.0L280.2,152.3L282.1,152.5L283.9,152.8L285.7,152.9L287.5,153.1L289.3,153.2L291.2,153.4L293.0,153.6L294.8,153.9L296.6,154.2L298.4,154.6L300.3,155.0L302.1,155.5L303.9,156.1L305.7,156.7L307.5,157.3L309.4,157.9L311.2,158.5L313.0,159.1L314.8,159.7L316.6,160.3L318.5,160.8L320.3,161.2L322.1,161.6L323.9,162.0L325.7,162.3L327.6,162.6L329.4,162.8L331.2,163.0L333.0,163.2L334.8,163.4L336.7,163.5L338.5,163.6L340.3,163.6L342.1,163.6L343.9,163.7L345.8,163.7L347.6,163.7L349.4,163.6L351.2,163.6L353.0,163.5L354.9,163.5L356.7,163.4L358.5,163.4L360.3,163.3L362.1,163.3L364.0,163.2L365.8,163.2L367.6,163.2L369.4,163.2L371.2,163.2L373.1,163.2L374.9,163.3L376.7,163.4L378.5,163.6L380.3,163.7L382.2,164.0L384.0,164.2L385.8,164.5L387.6,164.8L389.4,165.2L391.3,165.6L393.1,165.9L394.9,166.3L396.7,166.7L398.5,167.1L400.4,167.5L402.2,167.8L404.0,168.2L405.8,168.5L407.6,168.8L409.5,169.1L411.3,169.5L413.1,169.8L414.9,170.1L416.7,170.5L418.6,170.8L420.4,171.2L422.2,171.6L424.0,172.0L425.8,172.4L427.7,172.8L429.5,173.1L431.3,173.5L433.1,173.8L434.9,174.1L436.8,174.4L438.6,174.7L440.4,175.0L442.2,175.2L444.0,175.5L445.9,175.7L447.7,176.0L449.5,176.2L451.3,176.5L453.1,176.8L455.0,177.1L456.8,177.4L458.6,177.7L460.4,178.0L462.2,178.4L464.1,178.8L465.9,179.1L467.7,179.5L469.5,179.9L471.3,180.2L473.2,180.6L475.0,180.9L476.8,181.3L478.6,181.6L480.4,181.9L482.3,182.2L484.1,182.6L485.9,182.9L487.7,183.2L489.5,183.5L491.4,183.7L493.2,184.0L495.0,184.3L496.8,184.5L498.6,184.8L500.5,185.0L502.3,185.2L504.1,185.4L505.9,185.6L507.7,185.8L509.6,186.0L511.4,186.1L513.2,186.3L515.0,186.5L516.8,186.7L518.7,186.9L520.5,187.0L522.3,187.2L524.1,187.4L525.9,187.6L527.8,187.8L529.6,187.9L531.4,188.1L533.2,188.2L535.0,188.4L536.9,188.5L538.7,188.6L540.5,188.7L542.3,188.8L544.1,188.9L546.0,189.0L547.8,189.1L549.6,189.1L551.4,189.2L553.2,189.3L555.1,189.3L556.9,189.4L558.7,189.5L560.5,189.5L562.3,189.6L564.2,189.6L566.0,189.6L567.8,189.7L569.6,189.7L571.4,189.7L573.3,189.8L575.1,189.8L576.9,189.8L578.7,189.8L580.5,189.8L582.4,189.8L584.2,189.8L586.0,189.8"/><line x1="398" y1="33" x2="416" y2="33" style="stroke:var(--cyan);stroke-width:1.5" stroke-linecap="butt"/><text class="dlbl" style="fill:var(--cyan);font-weight:500" x="422" y="36.4">LIT-PCBA</text><line x1="398" y1="46" x2="416" y2="46" style="stroke:var(--accent);stroke-width:2.6" stroke-linecap="butt"/><text class="dlbl" style="fill:var(--accent);font-weight:700" x="422" y="49.4">ChEMBL-Q benchmark</text><line x1="398" y1="59" x2="416" y2="59" style="stroke:var(--qtint);stroke-width:2.6;stroke-dasharray:5 2.5" stroke-linecap="butt"/><text class="dlbl" style="fill:var(--qtint);font-weight:700" x="422" y="62.4">ChEMBL-Q train</text><line x1="398" y1="72" x2="416" y2="72" style="stroke:var(--red);stroke-width:1.5" stroke-linecap="butt"/><text class="dlbl" style="fill:var(--red);font-weight:500" x="422" y="75.4">DUD-E</text></svg>
       </div></div></div>
       <figcaption>
-        Figure 5. Gaussian kernel density (bandwidth 0.18) over each set's actives, scaled to
-        the share falling in a 0.125-wide bin; the faint steps behind the two ChEMBL-Q curves
-        are that histogram unsmoothed. All four are &minus;log<sub>10</sub>&nbsp;M, pooling
-        IC<sub>50</sub> and EC<sub>50</sub> and, for ChEMBL, K<sub>i</sub> and K<sub>d</sub> as
-        well, and each keeps the best measurement per compound per target. The sets order
-        themselves left to right by how potent a compound has to be before they will call it an
-        active. LIT-PCBA's median is 4.95, about 11&nbsp;&micro;M, with 52.3% of its actives
-        weaker than 10&nbsp;&micro;M and 91.2% weaker than 1&nbsp;&micro;M, so most of them
-        would not be actives here; ALDH1 supplies 71.5% of those 10,032 values but is not what
-        drives it, since dropping it moves the median to 4.70 and 11 of the 15 targets have a
-        median active weaker than 10&nbsp;&micro;M. ChEMBL-Q sits in the middle, every active a
-        measurement at or below 10&nbsp;&micro;M, the dashed rule; its densities carry no
-        boundary correction, so the curves taper across it while the steps show where the data
-        actually stops. DUD-E sits furthest right at a median of 7.58, only 1.3% of its actives
-        weaker than 1&nbsp;&micro;M.
-        <br><br>
-        Within ChEMBL-Q the benchmark's actives are the weaker population, median 6.50 against
-        6.98 and 32.8% below 1&nbsp;&micro;M against 22.6%, but that gap is composition rather
-        than a difference in the measurements: binned by how many actives a target carries, the
-        two agree at every depth, 6.05 against 6.02 at 5 to 10 actives and 6.90 against 6.86 at
-        75 to 250. Potency tracks study depth across ChEMBL, correlating at 0.31 between a
-        target's median active and the log of its active count, and holding out every target
-        with a PDBbind or BioLiP homolog selects the less-studied ones, a median of 18 actives
-        against 40.
-        <br><br>
-        DUD-E ships no potency values at all, so its curve is recovered by looking its actives'
-        ChEMBL identifiers back up in ChEMBL&nbsp;36, which resolves 19,395 of its 22,757
-        target-compound pairs. Read it with that in mind: the records have only grown since
-        DUD-E was assembled from ChEMBL&nbsp;09 in 2012, and taking the best measurement of a
-        larger record reads more potent than what its authors worked from.
+        Figure 5. Kernel density over each set's actives, every curve normalized to its own set.
+        The four order themselves by how potent a compound has to be before the set will call it
+        an active: LIT-PCBA's median is 4.95, about 11&nbsp;&micro;M, ChEMBL-Q's benchmark 6.50
+        and its training split 6.98, DUD-E 7.58. Every ChEMBL-Q active is a measurement at or
+        below 10&nbsp;&micro;M, the dashed rule, and the faint steps are where its data actually
+        stops, since the curves carry no boundary correction.
       </figcaption>
     </figure>
     <div class="text" style="margin-top:1.6rem">
+      <p class="note">
+        <strong>Reading Figure 5.</strong> The curves are Gaussian kernel densities, bandwidth
+        0.18, over &minus;log<sub>10</sub>&nbsp;M potencies, pooling IC<sub>50</sub> and
+        EC<sub>50</sub> and, for ChEMBL, K<sub>i</sub> and K<sub>d</sub> as well, each set
+        keeping its best measurement per compound per target. LIT-PCBA's actives are the
+        striking case: 52.3% are weaker than 10&nbsp;&micro;M and 91.2% weaker than
+        1&nbsp;&micro;M, and 11 of its 15 targets have a median active that would not qualify
+        as one here. DUD-E ships no potencies at all, so its curve comes from looking its
+        actives' ChEMBL identifiers back up in ChEMBL&nbsp;36, which reads a little more potent
+        than what its authors had in 2012, since records only grow.
+      </p>
+      <p class="note">
+        Within ChEMBL-Q the benchmark's actives are weaker than the training split's, median
+        6.50 against 6.98, but that gap is composition rather than a difference in the
+        measurements: hold the number of actives per target fixed and the two medians agree at
+        every depth. Potency tracks how heavily a target has been studied, and holding out
+        everything with a PDBbind or BioLiP homolog selects the less-studied ones, a median of
+        18 actives against 40.
+      </p>
+    </div>
+    <h3>Caveats in the target table</h3>
+    <div class="text">
       <p class="note">
         Decoys and measured inactives are different claims and should not be pooled. A
         decoy is an assumption; nobody tested it against this target. An inactive is a
@@ -599,40 +610,77 @@ strict                               52    3,343    98,305     22.5        2,443
         per-target number. A decoy is an active of a receptor dissimilar to this one by
         sequence identity and pocket RMSD, yet 2.0% of assignments are still a
         documented active of a target sharing this one's full ChEMBL protein
-        classification path. Neither bar reaches them: 97.75% already have a usable
-        pocket RMSD, so it is not a coverage gap, and 85% survive relaxing sequence
-        identity to 0.4 <em>and</em> pocket RMSD to 3.0&nbsp;&Aring;. So the column is
-        reported rather than filtered, and the spread is what matters. The median
-        target is at 0% and 240 of the 425 are exactly zero; within the primary 125 the
-        median is 0.67%, 43 are clean, the 90th percentile is 12.0%, and P56389 reaches
-        42.1%. Q9Y6N5 is at 19.0% and is in the strict 52.
+        classification path. It is reported rather than filtered, so what matters is the
+        spread: the median target is at 0%, and within the primary 125 the 90th
+        percentile is 12.0%.
       </p>
+      <details class="more"><summary>why it is reported rather than filtered</summary>
+        <p class="note">
+          Neither bar reaches these decoys. 97.75% already have a usable pocket RMSD, so it is
+          not a coverage gap, and 85% survive relaxing sequence identity to 0.4 <em>and</em>
+          pocket RMSD to 3.0&nbsp;&Aring;. Nor is the exposure evenly spread: 240 of the 425
+          targets are at exactly zero and 43 of the primary 125 are clean, while P56389 reaches
+          42.1%, and Q9Y6N5 is at 19.0% and sits in the strict 52.
+        </p>
+      </details>
       <p class="note">
         <code>pass_pocket_noncofactor</code> is the column to check before trusting a
         per-target result. The premise of the dataset is that a target's actives bind
         the pocket it defines, and for 11 of the 125 nothing in the data supports that:
         every structure's pocket was taken from a tightly bound prosthetic group
         (heme, FAD, FMN, PLP, TPP or an iron&ndash;sulfur cluster), and a cofactor stays
-        bound rather than being displaced by a drug.
-        <code>pocket_cofactor_status</code> separates two situations that are not the
-        same problem. <strong><code>displaced</code></strong> (60 targets, 6 of the 125,
-        2 of the strict 52) means a drug-like ligand sits in some structure of the
-        target but the cofactor won the per-structure ranking: those pockets are wrong
-        now and will move in a release that rebuilds them, so they are exactly the
-        targets whose numbers change between releases.
-        <strong><code>unverifiable</code></strong> (27 targets, 5 of the 125, 1 of the
-        strict 52) means no structure holds a drug-like ligand at all, so there is
-        nothing to move the pocket to and nothing to check it against. Dropping all
-        eleven leaves <strong>114</strong> and <strong>49</strong>.
+        bound rather than being displaced by a drug. Dropping all eleven leaves
+        <strong>114</strong> targets in the primary set and <strong>49</strong> in the strict.
       </p>
+      <details class="more"><summary>the two cases, and where the flag does not fire</summary>
+        <p class="note">
+          <code>pocket_cofactor_status</code> separates two situations that are not the same
+          problem. <strong><code>displaced</code></strong> (6 of the 125, 2 of the strict 52)
+          means a drug-like ligand sits in some structure of the target but the cofactor won the
+          per-structure ranking: those pockets are wrong now and will move in a release that
+          rebuilds them, so they are exactly the targets whose numbers change between releases.
+          <strong><code>unverifiable</code></strong> (5 of the 125, 1 of the strict 52) means no
+          structure holds a drug-like ligand at all, so there is nothing to move the pocket to
+          and nothing to check it against.
+        </p>
+        <p class="note">
+          Neither fires where a cofactor site genuinely is the drug site. For cytochromes P450,
+          the nitric oxide synthase oxygenase domain, aromatase and the peroxidases, inhibitors
+          stack on the cofactor's distal face, and all 26 such accessions have a drug-bound
+          structure, which places them in <code>displaced</code>. What
+          <code>unverifiable</code> catches is globins, electron-transfer cytochromes, and cases
+          like DHODH whose drug site is a separate channel.
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <section id="release">
+    <h2>What is released</h2>
+    <div class="text">
+      <p>
+        Three archives, 1.4&nbsp;GB in all, under CC&nbsp;BY-SA&nbsp;4.0. ChEMBL is
+        share-alike and that condition carries into anything derived from it.
+        <strong>Only the first is needed to score a model.</strong> The other two are
+        there so the dataset can be inspected and rebuilt rather than taken on trust.
+        <!-- TODO: fill in the archive link and DOI once public -->
+      </p>
+    </div>
+<div class="text"><pre><span class="c">bundle                        gz        raw     files</span>
+benchmark                 44.4 MB   188.6 MB     1,111  <span class="c">the two files above, for 425 targets</span>
+curation                  44.8 MB   167.6 MB    15,071  <span class="c">per target: actives, measured inactives,</span>
+                                                        <span class="c">the full tested list, decoys, weak binders,</span>
+                                                        <span class="c">plus the dataset-level similarity tables</span>
+aligned-structures         1.3 GB     5.6 GB    45,775  <span class="c">every structure superposed onto the target's</span>
+                                                        <span class="c">model, which a user cannot regenerate</span></pre></div>
+    <div class="text" style="margin-top:1.6rem">
       <p class="note">
-        The flag does not fire where a cofactor site genuinely is the drug site. For
-        cytochromes P450, the nitric oxide synthase oxygenase domain, aromatase and the
-        peroxidases, inhibitors stack on the cofactor's distal face, and all 26 such
-        accessions have a drug-bound structure, which places them in
-        <code>displaced</code> rather than <code>unverifiable</code>. What
-        <code>unverifiable</code> catches is globins, electron-transfer cytochromes, and
-        cases like DHODH whose drug site is a separate channel.
+        Raw PDB entries are not shipped. They are 42&nbsp;GB and they belong to the PDB, so
+        each target carries a <code>pdbid.list</code> and a fetch script instead; only the
+        superposed coordinates, which depend on our own models, are ours to distribute.
+        The archive link and its DOI go here at publication. A DOI is deliberately not minted
+        before then, because minting one freezes the record against the corrections a dataset
+        still under review is likely to need.
       </p>
     </div>
   </section>
@@ -641,10 +689,8 @@ strict                               52    3,343    98,305     22.5        2,443
     <h2>Rebuilding it</h2>
     <div class="text">
       <p>
-        Beside <code>benchmark/</code> the tarball carries the working data: one directory per
-        UniProt accession with actives, measured inactives, the full tested list, decoys and
-        superposed structures, plus the dataset-level similarity tables. Everything is TSV. The
-        pipeline that produced it is this repository, and every stage can be re-run on its own.
+        The pipeline that produced all three archives is this repository, and every stage can
+        be re-run on its own.
       </p>
     </div>
 <div class="text"><pre><span class="c"># install</span>
