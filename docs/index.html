@@ -75,6 +75,8 @@ details.more > summary::-webkit-details-marker { display: none; }
 details.more > summary::before { content: "+ "; }
 details.more[open] > summary::before { content: "\2212 "; }
 details.more > p { margin-top: .65rem; }
+details.more { margin-bottom: 1.5rem; }
+details.more + .note { margin-top: 0; }
 
 /* figures and tables */
 figure { margin: 2.2rem 0 0; }
@@ -527,7 +529,7 @@ benchmark/screen/{UniProt}.tsv  <span class="c">chembl_id, label, smiles, decoy_
 <span class="c">label = active   | a binder, exact measurement at or below 10 uM</span>
 <span class="c">        decoy    | assumed non-binder, an active of a dissimilar receptor</span>
 <span class="c">        inactive | measured non-binder</span></pre></div>
-    <h3>Which targets to score on</h3>
+    <h3>Recommended benchmark set</h3>
     <div class="text">
       <p>
         <strong>Score on the 125 targets with at least five actives</strong>
@@ -544,15 +546,23 @@ benchmark/screen/{UniProt}.tsv  <span class="c">chembl_id, label, smiles, decoy_
         2&nbsp;&Aring;, then asks for five actives whose Murcko scaffold appears nowhere
         in the training split, leaving 52 targets and 3,343 actives. That second
         condition filters targets rather than actives, so 509 of those 3,343 do have a
-        scaffold a model may have seen. Report the primary set; use the
+        scaffold a model may have seen. Report the recommended set; use the
         strict set to show a result is not an artifact of the overlap that remains.
       </p>
     </div>
-<div class="text"><pre><span class="c">                                targets  actives    decoys  median actives   same-family</span>
-everything held out                 425    8,367   247,213        2        4,980  2.0%
-at least 5 actives  <span class="c">(primary)</span>     125    7,913   234,442       17        4,680  2.0%
-  + no pocket within 1 A             97    6,120   180,932       17        3,260  1.8%
-strict                               52    3,343    98,305     22.5        2,443  2.5%</pre></div>
+    <figure>
+      <div class="scroll"><table>
+        <caption>Table 4. The held-out set and the three subsets flagged in
+          <code>benchmark/targets.tsv</code>.</caption>
+        <thead><tr><th>Subset</th><th class="r">Targets</th><th class="r">Actives</th><th class="r">Decoys</th><th class="r">Median actives</th><th class="r">Same-family decoys</th></tr></thead>
+        <tbody>
+          <tr><td>Everything held out</td><td class="r">425</td><td class="r">8,367</td><td class="r">247,213</td><td class="r">2</td><td class="r">4,980 <span class="dim">2.0%</span></td></tr>
+          <tr class="hl"><td>At least 5 actives <span class="dim">(recommended)</span></td><td class="r">125</td><td class="r">7,913</td><td class="r">234,442</td><td class="r">17</td><td class="r">4,680 <span class="dim">2.0%</span></td></tr>
+          <tr><td>&nbsp;&nbsp;+ no pocket within 1&nbsp;&Aring;</td><td class="r">97</td><td class="r">6,120</td><td class="r">180,932</td><td class="r">17</td><td class="r">3,260 <span class="dim">1.8%</span></td></tr>
+          <tr><td>Strict</td><td class="r">52</td><td class="r">3,343</td><td class="r">98,305</td><td class="r">22.5</td><td class="r">2,443 <span class="dim">2.5%</span></td></tr>
+        </tbody>
+      </table></div>
+    </figure>
     <h3>Potency of the actives</h3>
     <figure style="margin-top:1.2rem">
       <div style="max-width:780px;margin-inline:auto"><div class="scroll"><div style="min-width:560px">
@@ -579,17 +589,8 @@ strict                               52    3,343    98,305     22.5        2,443
         keeping its best measurement per compound per target. LIT-PCBA's actives are the
         striking case: 52.3% are weaker than 10&nbsp;&micro;M and 91.2% weaker than
         1&nbsp;&micro;M, and 11 of its 15 targets have a median active that would not qualify
-        as one here. DUD-E ships no potencies at all, so its curve comes from looking its
-        actives' ChEMBL identifiers back up in ChEMBL&nbsp;36, which reads a little more potent
-        than what its authors had in 2012, since records only grow.
-      </p>
-      <p class="note">
-        Within ChEMBL-Q the benchmark's actives are weaker than the training split's, median
-        6.50 against 6.98, but that gap is composition rather than a difference in the
-        measurements: hold the number of actives per target fixed and the two medians agree at
-        every depth. Potency tracks how heavily a target has been studied, and holding out
-        everything with a PDBbind or BioLiP homolog selects the less-studied ones, a median of
-        18 actives against 40.
+        as one here. DUD-E potency comes from looking its
+        actives' ChEMBL identifiers back up in ChEMBL&nbsp;36.
       </p>
     </div>
     <h3>Caveats in the target table</h3>
@@ -611,7 +612,7 @@ strict                               52    3,343    98,305     22.5        2,443
         sequence identity and pocket RMSD, yet 2.0% of assignments are still a
         documented active of a target sharing this one's full ChEMBL protein
         classification path. It is reported rather than filtered, so what matters is the
-        spread: the median target is at 0%, and within the primary 125 the 90th
+        spread: the median target is at 0%, and within the recommended 125 the 90th
         percentile is 12.0%.
       </p>
       <details class="more"><summary>why it is reported rather than filtered</summary>
@@ -619,7 +620,7 @@ strict                               52    3,343    98,305     22.5        2,443
           Neither bar reaches these decoys. 97.75% already have a usable pocket RMSD, so it is
           not a coverage gap, and 85% survive relaxing sequence identity to 0.4 <em>and</em>
           pocket RMSD to 3.0&nbsp;&Aring;. Nor is the exposure evenly spread: 240 of the 425
-          targets are at exactly zero and 43 of the primary 125 are clean, while P56389 reaches
+          targets are at exactly zero and 43 of the recommended 125 are clean, while P56389 reaches
           42.1%, and Q9Y6N5 is at 19.0% and sits in the strict 52.
         </p>
       </details>
@@ -630,7 +631,7 @@ strict                               52    3,343    98,305     22.5        2,443
         every structure's pocket was taken from a tightly bound prosthetic group
         (heme, FAD, FMN, PLP, TPP or an iron&ndash;sulfur cluster), and a cofactor stays
         bound rather than being displaced by a drug. Dropping all eleven leaves
-        <strong>114</strong> targets in the primary set and <strong>49</strong> in the strict.
+        <strong>114</strong> targets in the recommended set and <strong>49</strong> in the strict.
       </p>
       <details class="more"><summary>the two cases, and where the flag does not fire</summary>
         <p class="note">
@@ -666,13 +667,17 @@ strict                               52    3,343    98,305     22.5        2,443
         <!-- TODO: fill in the archive link and DOI once public -->
       </p>
     </div>
-<div class="text"><pre><span class="c">bundle                        gz        raw     files</span>
-benchmark                 44.4 MB   188.6 MB     1,111  <span class="c">the two files above, for 425 targets</span>
-curation                  44.8 MB   167.6 MB    15,071  <span class="c">per target: actives, measured inactives,</span>
-                                                        <span class="c">the full tested list, decoys, weak binders,</span>
-                                                        <span class="c">plus the dataset-level similarity tables</span>
-aligned-structures         1.3 GB     5.6 GB    45,775  <span class="c">every structure superposed onto the target's</span>
-                                                        <span class="c">model, which a user cannot regenerate</span></pre></div>
+    <figure>
+      <div class="scroll"><table>
+        <caption>Table 5. The three archives.</caption>
+        <thead><tr><th>Archive</th><th class="r">Compressed</th><th class="r">Raw</th><th class="r">Files</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="k">benchmark</td><td class="r">44.4 MB</td><td class="r">188.6 MB</td><td class="r">1,111</td><td>The target table and the screening lists, for all 425 targets.</td></tr>
+          <tr><td class="k">curation</td><td class="r">44.8 MB</td><td class="r">167.6 MB</td><td class="r">15,071</td><td>Per target: actives, measured inactives, the full tested list, decoys and weak binders, plus the dataset-level similarity tables.</td></tr>
+          <tr><td class="k">aligned-structures</td><td class="r">1.3 GB</td><td class="r">5.6 GB</td><td class="r">45,775</td><td>Every structure superposed onto the target's model. The one part a user cannot regenerate.</td></tr>
+        </tbody>
+      </table></div>
+    </figure>
     <div class="text" style="margin-top:1.6rem">
       <p class="note">
         Raw PDB entries are not shipped. They are 42&nbsp;GB and they belong to the PDB, so
