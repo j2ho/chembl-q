@@ -541,6 +541,29 @@ everything held out                 425    8,367   247,213        2        4,980
 at least 5 actives  <span class="c">(primary)</span>     125    7,913   234,442       17        4,680  2.0%
   + no pocket within 1 A             97    6,120   180,932       17        3,260  1.8%
 strict                               52    3,343    98,305     22.5        2,443  2.5%</pre></div>
+    <figure>
+      <div class="scroll"><div style="min-width:680px">
+        <div class="plot-key">Potency of the actives, pChEMBL
+          <span class="s">
+            <span class="legend" style="color:var(--accent)">benchmark, 123 targets</span>
+            <span class="legend" style="color:var(--muted)">train, 1,081 targets</span></span></div>
+        <svg viewBox="0 0 646 212" width="100%" role="img" aria-label="Potency distribution of ChEMBL-Q training actives against the 123 benchmark targets"><line class="ax" x1="26" y1="190" x2="640" y2="190"/><line class="tick" x1="26.0" y1="190" x2="26.0" y2="194"/><text class="lbl" x="26.0" y="205" text-anchor="middle">5</text><line class="tick" x1="128.3" y1="190" x2="128.3" y2="194"/><text class="lbl" x="128.3" y="205" text-anchor="middle">6</text><line class="tick" x1="230.7" y1="190" x2="230.7" y2="194"/><text class="lbl" x="230.7" y="205" text-anchor="middle">7</text><line class="tick" x1="333.0" y1="190" x2="333.0" y2="194"/><text class="lbl" x="333.0" y="205" text-anchor="middle">8</text><line class="tick" x1="435.3" y1="190" x2="435.3" y2="194"/><text class="lbl" x="435.3" y="205" text-anchor="middle">9</text><line class="tick" x1="537.7" y1="190" x2="537.7" y2="194"/><text class="lbl" x="537.7" y="205" text-anchor="middle">10</text><line class="tick" x1="640.0" y1="190" x2="640.0" y2="194"/><text class="lbl" x="640.0" y="205" text-anchor="middle">11</text><text class="lbl" x="21" y="193.0" text-anchor="end">0%</text><text class="lbl" x="21" y="107.0" text-anchor="end">5%</text><text class="lbl" x="21" y="21.0" text-anchor="end">10%</text><path class="ln dash" d="M26.0,190.0L26.0,101.7L51.6,101.7L51.6,87.7L77.2,87.7L77.2,88.0L102.8,88.0L102.8,93.7L128.3,93.7L128.3,62.2L153.9,62.2L153.9,63.0L179.5,63.0L179.5,73.6L205.1,73.6L205.1,85.8L230.7,85.8L230.7,67.9L256.2,67.9L256.2,71.3L281.8,71.3L281.8,82.1L307.4,82.1L307.4,103.6L333.0,103.6L333.0,87.4L358.6,87.4L358.6,109.6L384.2,109.6L384.2,116.5L409.8,116.5L409.8,154.4L435.3,154.4L435.3,138.4L460.9,138.4L460.9,161.8L486.5,161.8L486.5,168.5L512.1,168.5L512.1,182.1L537.7,182.1L537.7,181.1L563.2,181.1L563.2,185.5L588.8,185.5L588.8,186.7L614.4,186.7L614.4,187.3L640.0,187.3L640.0,190.0"/><path class="ln" style="stroke:var(--accent)" d="M26.0,190.0L26.0,57.5L51.6,57.5L51.6,24.4L77.2,24.4L77.2,51.2L102.8,51.2L102.8,62.1L128.3,62.1L128.3,54.0L153.9,54.0L153.9,32.0L179.5,32.0L179.5,72.3L205.1,72.3L205.1,110.5L230.7,110.5L230.7,83.2L256.2,83.2L256.2,117.2L281.8,117.2L281.8,119.8L307.4,119.8L307.4,120.9L333.0,120.9L333.0,112.8L358.6,112.8L358.6,129.8L384.2,129.8L384.2,130.1L409.8,130.1L409.8,155.3L435.3,155.3L435.3,149.9L460.9,149.9L460.9,162.5L486.5,162.5L486.5,166.2L512.1,166.2L512.1,183.9L537.7,183.9L537.7,179.5L563.2,179.5L563.2,186.9L588.8,186.9L588.8,188.5L614.4,188.5L614.4,189.3L640.0,189.3L640.0,190.0"/></svg>
+      </div></div>
+      <figcaption>
+        Figure 5. pChEMBL of every shipped active: 5 is 10&nbsp;&micro;M, the ceiling curation
+        allows, and 9 is 1&nbsp;nM. Each line is the share of that set's actives falling in a
+        0.25-wide bin, so the two are comparable despite the training split holding 12 times
+        as many (97,685 actives against 7,892). The benchmark's actives are the weaker
+        population: median pChEMBL 6.50 against 6.98, and 32.8% of them below 1&nbsp;&micro;M
+        against 22.6%. The shift is spread over targets rather than caused by a few, the
+        per-target median active moving from 6.59 to 6.32 and the share of targets whose median
+        active is weaker than 1&nbsp;&micro;M going from 20.8% to 34.1%. That is the price of
+        holding out every target with a PDBbind or BioLiP homolog: what is left is what nobody
+        has crystallized, and it has seen less medicinal chemistry. The high end is the same in
+        both, 93.4% of benchmark actives and 92.5% of training actives sitting below
+        pChEMBL&nbsp;9.
+      </figcaption>
+    </figure>
     <div class="text" style="margin-top:1.6rem">
       <p class="note">
         Decoys and measured inactives are different claims and should not be pooled. A
