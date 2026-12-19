@@ -165,7 +165,32 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
 }
 .rail a:hover, .rail a:focus-visible { color: var(--ink); border-left-color: var(--rule-2); }
 .rail a[aria-current="true"] { color: var(--accent); border-left-color: var(--accent); }
-@media (max-width: 1439px) { .rail { display: none; } }
+@media (max-width: 1439px) {
+  /* No gutter wide enough for labels, so show ticks in the margin and open
+     them on hover or keyboard focus. Nothing overlaps the text until asked. */
+  .rail { right: .85rem; width: 1.6rem; transition: width .14s ease; }
+  .rail ol { border-left: 0; }
+  .rail a {
+    padding: .34rem 0; margin-left: 0; width: 1.1rem; overflow: hidden;
+    white-space: nowrap; font-size: 0;
+    border-left: 0; border-top: 2px solid var(--rule-2);
+  }
+  .rail a[aria-current="true"] { border-top-color: var(--accent); }
+  .rail:hover, .rail:focus-within { width: 10rem; }
+  .rail:hover ol, .rail:focus-within ol {
+    background: var(--bg); border: 1px solid var(--rule);
+    border-radius: 3px; padding: .3rem .5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,.07);
+  }
+  .rail:hover a, .rail:focus-within a {
+    font-size: .72rem; width: 9rem; border-top: 0;
+    border-left: 2px solid transparent; padding-left: .55rem; margin-left: -1px;
+  }
+  .rail:hover a[aria-current="true"], .rail:focus-within a[aria-current="true"] {
+    border-left-color: var(--accent); border-top: 0;
+  }
+}
+@media (max-width: 899px) { .rail { display: none; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
 <style>
@@ -223,12 +248,12 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
   <nav class="rail" aria-label="Sections">
     <ol>
       <li><a href="#abstract">Abstract</a></li>
-      <li><a href="#problem">Benchmarks in training sets</a></li>
-      <li><a href="#method">How the split is made</a></li>
-      <li><a href="#results">The overlap that remains</a></li>
-      <li><a href="#benchmark">The benchmark set</a></li>
-      <li><a href="#release">What is released</a></li>
-      <li><a href="#usage">Rebuilding it</a></li>
+      <li><a href="#problem">Benchmark leakage</a></li>
+      <li><a href="#method">Splitting rules</a></li>
+      <li><a href="#results">Residual overlap</a></li>
+      <li><a href="#benchmark">Subsets &amp; caveats</a></li>
+      <li><a href="#release">Data release</a></li>
+      <li><a href="#usage">Pipeline &amp; rebuild</a></li>
       <li><a href="#cite">Citation</a></li>
     </ol>
   </nav>
