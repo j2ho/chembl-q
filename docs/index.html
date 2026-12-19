@@ -278,8 +278,8 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
       <p>
         ChEMBL-Q separates the two. It curates 1,506 single-pocket targets from ChEMBL&nbsp;36
         &mdash; each a protein with at least one deposited structure in which a single
-        ligand-binding site is occupied, so the pocket is defined without ambiguity. Of those, 1,081 are offered for training and are the ones covered by, or homologous to, those sets
-        already cover; 425 are held back, and none has a homolog in PDBbind, in BioLiP, or in
+        ligand-binding site is occupied, so the pocket is defined without ambiguity. Of those, 1,081 are offered for training and are the ones covered by, or homologous to, those sets;
+        425 are held back, and none has a homolog in PDBbind, in BioLiP, or in
         the training split. Assignment to the benchmark is decided on sequence identity and on shared
         PDB entries alone. Pocket geometry is measured afterwards and reported, never used to
         filter, because cutting on it removes the targets that carry the compounds.
@@ -308,8 +308,9 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
     <h2>Leakage in existing benchmarks</h2>
     <div class="text">
       <p>
-        We put DUD-E, DEKOIS&nbsp;2.0, LIT-PCBA and ChEMBL-Q through one code path against four
-        candidate training sets, using one pocket definition throughout: every residue with a heavy atom
+        We put DUD-E, DEKOIS&nbsp;2.0, LIT-PCBA and ChEMBL-Q through one code path against PDBbind
+        and BioLiP, and against ChEMBL-Q's own training split, using one pocket definition
+        throughout: every residue with a heavy atom
         within 8&nbsp;&Aring; of a ligand heavy atom, represented by its C&alpha;.
         <span class="dim">The superposition is sequence-order-independent: correspondences are
         assigned by Hungarian matching on a cost combining local geometry with an amino-acid class
