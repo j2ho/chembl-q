@@ -40,7 +40,7 @@ Pocket novelty is reported, not enforced: 188 of the 380 test targets with an ex
 
 ## What to score on
 
-The dataset ships as a tarball (**upload it and put the DOI here** — the archive is ~22 MB for `benchmark/` alone, ~49 GB with the structures, so the two are worth publishing separately). `benchmark/` is the part you need to evaluate a model: a labeled screening list per target, with SMILES, so nothing has to be reconstructed and `compound_pool.pkl` never has to be opened.
+The dataset lives at [huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark](https://huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark), in three archives: `chembl-q-benchmark.tar.gz` (44 MB), `chembl-q-curation.tar.gz` (45 MB) and `chembl-q-aligned-structures.tar.gz` (1.3 GB). No DOI until publication. `benchmark/` is the part you need to evaluate a model: a labeled screening list per target, with SMILES, so nothing has to be reconstructed and `compound_pool.pkl` never has to be opened.
 
 ```
 benchmark/targets.tsv           425 rows: counts, pocket overlap, subset flags,

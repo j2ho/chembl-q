@@ -664,7 +664,14 @@ benchmark/screen/{UniProt}.tsv  <span class="c">chembl_id, label, smiles, decoy_
         share-alike and that condition carries into anything derived from it.
         <strong>Only the first is needed to score a model.</strong> The other two are
         there so the dataset can be inspected and rebuilt rather than taken on trust.
-        <!-- TODO: fill in the archive link and DOI once public -->
+      </p>
+      <p>
+        They are on Hugging Face at
+        <a href="https://huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark">MotifScreen-dev/motifscreen-benchmark</a>,
+        alongside a <code>MANIFEST.tsv</code>, <code>SHA256SUMS</code> and a
+        <code>provenance.json</code> that records the ChEMBL release, the commit and the
+        settings each archive was built at. Downloading needs a Hugging Face account and
+        acceptance of the license; access is granted automatically.
       </p>
     </div>
     <figure>
@@ -672,9 +679,9 @@ benchmark/screen/{UniProt}.tsv  <span class="c">chembl_id, label, smiles, decoy_
         <caption>Table 5. The three archives.</caption>
         <thead><tr><th>Archive</th><th class="r">Compressed</th><th class="r">Raw</th><th class="r">Files</th><th>Contents</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">benchmark</td><td class="r">44.4 MB</td><td class="r">188.6 MB</td><td class="r">1,111</td><td>The target table and the screening lists, for all 425 targets.</td></tr>
-          <tr><td class="k">curation</td><td class="r">44.8 MB</td><td class="r">167.6 MB</td><td class="r">15,071</td><td>Per target: actives, measured inactives, the full tested list, decoys and weak binders, plus the dataset-level similarity tables.</td></tr>
-          <tr><td class="k">aligned-structures</td><td class="r">1.3 GB</td><td class="r">5.6 GB</td><td class="r">45,775</td><td>Every structure superposed onto the target's model. The one part a user cannot regenerate.</td></tr>
+          <tr class="hl"><td class="k">benchmark<br><span class="note" style="font-weight:400">chembl-q-benchmark.tar.gz</span></td><td class="r">44.4 MB</td><td class="r">188.6 MB</td><td class="r">1,111</td><td>The target table and the screening lists, for all 425 targets.</td></tr>
+          <tr><td class="k">curation<br><span class="note" style="font-weight:400">chembl-q-curation.tar.gz</span></td><td class="r">44.8 MB</td><td class="r">167.6 MB</td><td class="r">15,071</td><td>Per target: actives, measured inactives, the full tested list, decoys and weak binders, plus the dataset-level similarity tables.</td></tr>
+          <tr><td class="k">aligned-structures<br><span class="note" style="font-weight:400">chembl-q-aligned-structures.tar.gz</span></td><td class="r">1.3 GB</td><td class="r">5.6 GB</td><td class="r">45,775</td><td>Every structure superposed onto the target's model. The one part a user cannot regenerate.</td></tr>
         </tbody>
       </table></div>
     </figure>
@@ -683,9 +690,8 @@ benchmark/screen/{UniProt}.tsv  <span class="c">chembl_id, label, smiles, decoy_
         Raw PDB entries are not shipped. They are 42&nbsp;GB and they belong to the PDB, so
         each target carries a <code>pdbid.list</code> and a fetch script instead; only the
         superposed coordinates, which depend on our own models, are ours to distribute.
-        The archive link and its DOI go here at publication. A DOI is deliberately not minted
-        before then, because minting one freezes the record against the corrections a dataset
-        still under review is likely to need.
+        There is no DOI yet. One is minted at publication, because minting it now would freeze
+        the record against the corrections a dataset still under review is likely to need.
       </p>
     </div>
   </section>
