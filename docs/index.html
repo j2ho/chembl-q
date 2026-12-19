@@ -300,7 +300,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
           <tr><td>DUD-E</td><td class="r">102</td><td class="r">94.1</td><td class="r">98.0</td><td class="r">77.5</td><td class="r hl">99.0</td></tr>
           <tr><td>DEKOIS 2.0</td><td class="r">81</td><td class="r">97.5</td><td class="r">100</td><td class="r">65.4</td><td class="r hl">100</td></tr>
           <tr><td>LIT-PCBA</td><td class="r">15</td><td class="r">100</td><td class="r">100</td><td class="r">73.3</td><td class="r hl">100</td></tr>
-          <tr><td>ChEMBL-Q test</td><td class="r">380</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r hl">0</td></tr>
+          <tr><td>ChEMBL-Q test</td><td class="r">425</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r hl">0</td></tr>
         </tbody>
       </table></div>
     </figure>
@@ -308,7 +308,10 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
     <h3>Pocket</h3>
     <figure>
       <div class="scroll"><table>
-        <caption>Table 2. Targets with a training pocket within 1&nbsp;&Aring;, median distance in brackets.</caption>
+        <caption>Table 2. Targets with a training pocket within 1&nbsp;&Aring;, median distance in brackets.
+          ChEMBL-Q drops to 380 here because 45 of the 425 have too small a pocket for the
+          matched-residue minimum to be reachable; every one of the 425 has a sequence, which is
+          why Table 1 covers them all.</caption>
         <thead><tr><th>Benchmark</th><th class="r">Targets</th><th class="r">PDBbind</th><th class="r">+ BioLiP</th><th class="r">ChEMBL-Q train</th><th class="r">All three</th></tr></thead>
         <tbody>
           <tr><td>DUD-E</td><td class="r">102</td><td class="r">92.2 <span class="dim">[0.00]</span></td><td class="r">100 <span class="dim">[0.00]</span></td><td class="r">52.9 <span class="dim">[0.91]</span></td><td class="r hl">100 <span class="dim">[0.00]</span></td></tr>
@@ -422,7 +425,10 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
       <p>
         380 of the 425 benchmark targets yield a superposition against PDBbind or BioLiP that
         meets the 15-matched-residue minimum; the remaining 45 do not, and no distance is reported
-        for them. Of the 380, 188 lie within 2&nbsp;&Aring; of a pocket in those sets, and none is
+        for them. That split is almost entirely pocket size rather than pocket novelty: the 380
+        hold 17 to 112 residues within 8&nbsp;&Aring; of their ligand, median 45, while 36 of the
+        45 hold fewer than 15 and so cannot match 15 however similar they are. Those targets are
+        reported as unmeasured, never as non-overlapping. Of the 380, 188 lie within 2&nbsp;&Aring; of a pocket in those sets, and none is
         the same protein: none shares a PDB entry, 119 give no sequence alignment at all with the
         entry they matched, and among the 69 that do, median identity is 0.31. These are conserved sites in diverged
         families &mdash; nucleotide and cofactor pockets, and the aminergic receptor site in the
