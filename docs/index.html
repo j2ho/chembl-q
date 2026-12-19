@@ -156,6 +156,8 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
   width: 9.5rem; font-family: var(--h); font-size: .72rem;
   letter-spacing: .02em; line-height: 1.45; z-index: 20;
 }
+.rail-h { margin: 0 0 .45rem .7rem; font-family: var(--h); font-size: .62rem;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
 .rail ol { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--rule); }
 .rail li { margin: 0; }
 .rail a {
@@ -168,7 +170,8 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
 @media (max-width: 1439px) {
   /* No gutter wide enough for labels, so show ticks in the margin and open
      them on hover or keyboard focus. Nothing overlaps the text until asked. */
-  .rail { right: .85rem; width: 1.6rem; transition: width .14s ease; }
+  .rail { right: .85rem; width: 3.6rem; transition: width .14s ease; }
+  .rail-h { margin-left: 0; }
   .rail ol { border-left: 0; }
   .rail a {
     padding: .34rem 0; margin-left: 0; width: 1.1rem; overflow: hidden;
@@ -182,6 +185,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
     border-radius: 3px; padding: .3rem .5rem;
     box-shadow: 0 2px 10px rgba(0,0,0,.07);
   }
+  .rail:hover .rail-h { margin-left: .55rem; }
   .rail:hover a, .rail:focus-within a {
     font-size: .72rem; width: 9rem; border-top: 0;
     border-left: 2px solid transparent; padding-left: .55rem; margin-left: -1px;
@@ -246,6 +250,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
   </div>
 
   <nav class="rail" aria-label="Sections">
+    <p class="rail-h">Contents</p>
     <ol>
       <li><a href="#abstract">Abstract</a></li>
       <li><a href="#problem">Benchmark leakage</a></li>
@@ -294,13 +299,13 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
         7,913 actives and 234,442 decoy assignments, a median of 17 actives per target. That is 29% of the
         held-out targets and 95% of the compounds, because 208 of the 425 have exactly one
         active, where a per-target AUC reduces to the rank of a single compound. All 425 ship; two narrower subsets
-        are flagged. <a href="#benchmark">The benchmark set &rarr;</a>
+        are flagged. <a href="#benchmark">Benchmark subsets and caveats &rarr;</a>
       </p>
     </div>
   </section>
 
   <section id="problem">
-    <h2>Existing benchmarks are already in the training sets</h2>
+    <h2>Leakage in existing benchmarks</h2>
     <div class="text">
       <p>
         We put DUD-E, DEKOIS&nbsp;2.0, LIT-PCBA and ChEMBL-Q through one code path against four
@@ -354,7 +359,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
   </section>
 
   <section id="method">
-    <h2>How the split is made</h2>
+    <h2>How the train/benchmark split is made</h2>
     <div class="text">
       <p>A target is kept out of the benchmark if any of three rules fires. All three are sequence
       or identifier rules.</p>
@@ -441,7 +446,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
   </section>
 
   <section id="results">
-    <h2>The overlap that remains</h2>
+    <h2>Residual pocket and ligand overlap</h2>
 
     <h3>Pockets</h3>
     <div class="text">
@@ -546,7 +551,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
   </section>
 
   <section id="benchmark">
-    <h2>The benchmark set</h2>
+    <h2>Benchmark subsets, potency, and caveats</h2>
     <div class="text">
       <p>
         Everything needed to score a model is in the archive's <code>core/</code>: a target
@@ -695,7 +700,7 @@ chembl-q/subsets/*.txt                <span class="c">id lists: core_125, strict
   </section>
 
   <section id="release">
-    <h2>What is released</h2>
+    <h2>Released archives and files</h2>
     <div class="text">
       <p>
         Three archives, 1.4&nbsp;GB in all, under CC&nbsp;BY-SA&nbsp;4.0. ChEMBL is
@@ -735,7 +740,7 @@ chembl-q/subsets/*.txt                <span class="c">id lists: core_125, strict
   </section>
 
   <section id="usage">
-    <h2>Rebuilding it</h2>
+    <h2>Reproducing the curation pipeline</h2>
     <div class="text">
       <p>
         The pipeline that produced all three archives is this repository, and every stage can
