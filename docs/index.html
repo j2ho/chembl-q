@@ -324,12 +324,12 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
       <div class="scroll"><table>
         <caption><strong>Table 1.</strong> Targets with a sequence homolog in the training set, at 0.4 identity
           over 80% of whichever sequence the alignment spans.</caption>
-        <thead><tr><th>Benchmark</th><th class="r">Targets</th><th class="r">PDBbind</th><th class="r">+ BioLiP</th><th class="r">ChEMBL-Q train</th><th class="r">All three</th></tr></thead>
+        <thead><tr><th>Benchmark</th><th class="r">Targets</th><th class="r">PDBbind</th><th class="r">+ BioLiP</th></tr></thead>
         <tbody>
-          <tr><td>DUD-E</td><td class="r">102</td><td class="r">94.1</td><td class="r">98.0</td><td class="r">77.5</td><td class="r hl">99.0</td></tr>
-          <tr><td>DEKOIS 2.0</td><td class="r">81</td><td class="r">97.5</td><td class="r">100</td><td class="r">65.4</td><td class="r hl">100</td></tr>
-          <tr><td>LIT-PCBA</td><td class="r">15</td><td class="r">100</td><td class="r">100</td><td class="r">73.3</td><td class="r hl">100</td></tr>
-          <tr><td>ChEMBL-Q test</td><td class="r">425</td><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r hl">0</td></tr>
+          <tr><td>DUD-E</td><td class="r">102</td><td class="r">94.1</td><td class="r">98.0</td></tr>
+          <tr><td>DEKOIS 2.0</td><td class="r">81</td><td class="r">97.5</td><td class="r">100</td></tr>
+          <tr><td>LIT-PCBA</td><td class="r">15</td><td class="r">100</td><td class="r">100</td></tr>
+          <tr><td>ChEMBL-Q test</td><td class="r">425</td><td class="r">0</td><td class="r">0</td></tr>
         </tbody>
       </table></div>
     </figure>
@@ -340,19 +340,21 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
         <caption><strong>Table 2.</strong> Targets with a training pocket within 1&nbsp;&Aring;, median pocket RMSD in brackets.
           Shares are over the targets a pocket distance exists for, meaning at least 15 pocket
           residues: 380 of 425 for ChEMBL-Q, 14 of 15 for LIT-PCBA.</caption>
-        <thead><tr><th>Benchmark</th><th class="r">Targets</th><th class="r">PDBbind</th><th class="r">+ BioLiP</th><th class="r">ChEMBL-Q train</th><th class="r">All three</th></tr></thead>
+        <thead><tr><th>Benchmark</th><th class="r">Targets</th><th class="r">PDBbind</th><th class="r">+ BioLiP</th></tr></thead>
         <tbody>
-          <tr><td>DUD-E</td><td class="r">102</td><td class="r">92.2 <span class="dim">[0.00]</span></td><td class="r">100 <span class="dim">[0.00]</span></td><td class="r">52.9 <span class="dim">[0.91]</span></td><td class="r hl">100 <span class="dim">[0.00]</span></td></tr>
-          <tr><td>DEKOIS 2.0</td><td class="r">81</td><td class="r">90.1 <span class="dim">[0.00]</span></td><td class="r">98.8 <span class="dim">[0.00]</span></td><td class="r">59.3 <span class="dim">[0.70]</span></td><td class="r hl">98.8 <span class="dim">[0.00]</span></td></tr>
-          <tr><td>LIT-PCBA</td><td class="r">15</td><td class="r">78.6 <span class="dim">[0.13]</span></td><td class="r">92.9 <span class="dim">[0.00]</span></td><td class="r">42.9 <span class="dim">[1.17]</span></td><td class="r hl">92.9 <span class="dim">[0.00]</span></td></tr>
-          <tr><td>ChEMBL-Q test</td><td class="r">425</td><td class="r">12.4 <span class="dim">[2.18]</span></td><td class="r">15.5 <span class="dim">[2.01]</span></td><td class="r">10.5 <span class="dim">[2.40]</span></td><td class="r hl">19.5 <span class="dim">[1.94]</span></td></tr>
+          <tr><td>DUD-E</td><td class="r">102</td><td class="r">92.2 <span class="dim">[0.00]</span></td><td class="r">100 <span class="dim">[0.00]</span></td></tr>
+          <tr><td>DEKOIS 2.0</td><td class="r">81</td><td class="r">90.1 <span class="dim">[0.00]</span></td><td class="r">98.8 <span class="dim">[0.00]</span></td></tr>
+          <tr><td>LIT-PCBA</td><td class="r">15</td><td class="r">78.6 <span class="dim">[0.13]</span></td><td class="r">92.9 <span class="dim">[0.00]</span></td></tr>
+          <tr><td>ChEMBL-Q test</td><td class="r">425</td><td class="r">12.4 <span class="dim">[2.18]</span></td><td class="r">15.5 <span class="dim">[2.01]</span></td></tr>
         </tbody>
       </table></div>
       <figcaption>
         ChEMBL-Q's zero in Table 1 is not a finding &mdash; sequence separation is the rule the
         split enforces, so the column has to read zero. Table 2 is the one that carries
         information: nothing in the split looks at pocket geometry, and yet pocket overlap falls
-        from 100% to 19.5%. LIT-PCBA ships several structures per target and counts as overlapping
+        from 100% to 15.5%. Against ChEMBL-Q's own training split the benchmark reads 0% on
+        sequence and 10.5% on pocket, and 19.5% at a median of 1.94&nbsp;&Aring; against all three
+        corpora together. LIT-PCBA ships several structures per target and counts as overlapping
         if its closest does.
       </figcaption>
     </figure>
