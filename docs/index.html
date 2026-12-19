@@ -56,7 +56,7 @@ code { font-family: var(--m); font-size: .85em; }
 .three { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: end; }
 .teaser img { display: block; width: 100%; height: auto; max-width: 230px; margin-inline: auto; }
 .teaser .wide img { max-width: 420px; }
-.cap { font-family: var(--h); font-size: .83rem; color: var(--muted); line-height: 1.5; margin: .6rem 0 0; text-align: center; }
+.cap { font-family: var(--h); font-size: .86rem; color: var(--ink-2); line-height: 1.55; margin: .6rem 0 0; text-align: center; }
 
 /* sections */
 section { padding-block: clamp(2.6rem, 6vw, 4.2rem); }
@@ -80,11 +80,13 @@ details.more { margin-bottom: 1.5rem; }
 details.more + .note { margin-top: 0; }
 
 /* figures and tables */
-figure { margin: 2.2rem 0 0; }
-figcaption { font-family: var(--h); font-size: .86rem; color: var(--muted); line-height: 1.55; margin: .9rem auto 0; max-width: 92ch; text-align: center; }
+figure { margin: 2.2rem auto 0; max-width: 920px; }
+figcaption { font-family: var(--h); font-size: .9rem; color: var(--ink-2); line-height: 1.6; margin: .9rem auto 0; max-width: 100%; text-align: left; }
+/* .dim is sized for table cells; inside a caption it must not shrink the text again. */
+figcaption .dim, .cap .dim { font-size: inherit; color: var(--muted); }
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: .9rem; font-variant-numeric: tabular-nums; }
-caption { font-family: var(--h); font-size: .85rem; color: var(--muted); text-align: center; padding-bottom: .9rem; }
+caption { font-family: var(--h); font-size: .88rem; color: var(--ink-2); line-height: 1.55; text-align: left; padding-bottom: .9rem; }
 th, td { padding: .55rem .9rem; text-align: left; }
 thead th { font-family: var(--h); font-weight: 600; font-size: .83rem; color: var(--ink-2); border-bottom: 1.5px solid var(--ink-2); }
 tbody td { border-bottom: 1px solid var(--rule); }
