@@ -7,7 +7,7 @@
 
 A pipeline that curates ChEMBL into a virtual screening benchmark, and a dataset built with it.
 
-Most released scoring models are trained on PDBbind or BioLiP and then scored on DUD-E, DEKOIS 2.0 or LIT-PCBA. Those benchmarks were assembled from targets that have crystal structures, which is the criterion that put the same targets in PDBbind and BioLiP, so the models are being scored on receptors they were trained on. Measured with this pipeline: **99–100% of DUD-E, DEKOIS 2.0 and LIT-PCBA targets have a sequence homolog in PDBbind + BioLiP, and 93–100% have a pocket within 1 Å, at a median distance of 0.00 Å.**
+Most released scoring models are trained on PDBbind or BioLiP and then scored on DUD-E, DEKOIS 2.0 or LIT-PCBA. Those benchmarks were assembled from targets that have crystal structures, which is the criterion that put the same targets in PDBbind and BioLiP, so the models are being scored on receptors they were trained on. Measured with this pipeline: **98–100% of DUD-E, DEKOIS 2.0 and LIT-PCBA targets have a sequence homolog in PDBbind + BioLiP, and 93–100% have a pocket within 1 Å, at a median pocket RMSD of 0.00 Å.**
 
 ChEMBL-Q keeps the two apart. 1,081 targets are offered for training and they are the ones those sets already cover; 425 are held back as the benchmark, and none of them has a homolog in PDBbind, in BioLiP, or in the training split itself. Whatever a model was trained on, it can be scored here.
 
@@ -30,9 +30,9 @@ test     425 targets    8,367 actives   median  2 per target
 
 The 282,829 is every active. The per-split counts are clustered representatives, 106,052 of them, which is what a decoy block is attached to.
 
-**What the test split guarantees.** No test target has a PDBbind or BioLiP homolog at 0.4 identity, none was built from a PDB entry those sets hold, and none is within 0.4 identity of a training sequence. Median distance from a test pocket to its closest external pocket is 2.01 Å, against 0.25 Å for train — a consequence of the sequence rules, since no split decision is made on geometry.
+**What the test split guarantees.** No test target has a PDBbind or BioLiP homolog at 0.4 identity, none was built from a PDB entry those sets hold, and none is within 0.4 identity of a training sequence. Median pocket RMSD from a test pocket to its closest external pocket is 2.01 Å, against 0.25 Å for train — a consequence of the sequence rules, since no split decision is made on geometry.
 
-**What it does not guarantee.** The split is on targets, not compounds. 14.7% of the held-out compounds are also in the shipped training list, and 29.9% share a Murcko scaffold with one. Run a ligand-only control before attributing performance to structure; the per-target `actives.tsv` files are there to build a compound-disjoint evaluation from if you need one.
+**What it does not guarantee.** The split is on targets, not compounds. 14.7% of the held-out compounds are also in the shipped clustered training list (`train.txt`), and 29.9% share a Murcko scaffold with one. Run a ligand-only control before attributing performance to structure; the per-target `actives.tsv` files are there to build a compound-disjoint evaluation from if you need one.
 
 Pocket novelty is reported, not enforced: `chembl_targets.tsv` carries each target's distance to its closest PDBbind or BioLiP pocket, and `pass_pocket_*` turns that into a flag. Filtering on it would remove the data-rich targets, because a heavily targeted fold is also one those sets hold many structures of, so the choice is left to you. Note that the flags count a missing distance as a pass.
 
@@ -40,14 +40,14 @@ Pocket novelty is reported, not enforced: `chembl_targets.tsv` carries each targ
 
 ## What to score on
 
-The dataset lives at [huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark](https://huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark), in three archives: `chembl-q-benchmark.tar.gz` (44 MB), `chembl-q-curation.tar.gz` (45 MB) and `chembl-q-aligned-structures.tar.gz` (1.3 GB). No DOI until publication. `chembl-q-benchmark.tar.gz` is the part you need to evaluate a model, and its `core/` is the recommended 125: a target table, a labeled screening list per target, the receptor model each pocket is defined on, and the pocket centres. Every table is TSV carrying SMILES, so nothing has to be reconstructed and `compound_pool.pkl` never has to be opened.
+The dataset lives at [huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark](https://huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark), in three archives: `chembl-q-benchmark.tar.gz` (44 MB), `chembl-q-curation.tar.gz` (45 MB) and `chembl-q-aligned-structures.tar.gz` (1.3 GB). No DOI until publication. `chembl-q-benchmark.tar.gz` is the part you need to evaluate a model, and its `core/` is the recommended 125: a target table, a labeled screening list per target, the receptor model each pocket is defined on, and the pocket centers. Every table is TSV carrying SMILES, so nothing has to be reconstructed and `compound_pool.pkl` never has to be opened.
 
 ```
 chembl-q/core/targets.tsv             125 rows: counts, pocket overlap, subset flags,
                                       same-family decoy count, the pocket's ligand
 chembl-q/core/screen/{UniProt}.tsv    chembl_id, label, smiles, decoy_for
 chembl-q/core/receptors/{UniProt}.pdb the model the pocket is defined on
-chembl-q/core/pockets.tsv             pocket centre, from the ranked structure's ligand
+chembl-q/core/pockets.tsv             pocket center, from the ranked structure's ligand
 chembl-q/full/                        the same four, for all 425 targets
 chembl-q/subsets/*.txt                id lists: core_125, strict_2A_52, pocket_2A_237,
                                       pocket_1A_366, noncofactor_393, featurized_125
@@ -164,7 +164,7 @@ Labeling is by relation, not by threshold alone. An exact measurement (`=`, `<=`
 
 Requiring `pchembl_value >= 5` means only `=` records survive in practice — ChEMBL does not assign a pChEMBL to censored rows.
 
-**Five classes are decided, two are written.** Every compound-target pair is sorted into one of:
+**Five classes are decided; four are written, across three files.** Every compound-target pair is sorted into one of:
 
 | Class | Meaning | Where it lands |
 |-------|---------|----------------|
@@ -180,7 +180,7 @@ A pair carrying both kinds of inactive evidence is written with evidence `annota
 
 **Verified inactives are not decoys, and the dataset keeps them apart.** Two different kinds of negative ship here:
 
-- `inactives.tsv` — somebody ran the assay and it did not bind. Trustworthy, scarce (60,701 pairs), and biased by what anyone bothered to test.
+- `inactives.tsv` — it was tested and confirmed inactive. Trustworthy, scarce (60,701 pairs), and biased by what anyone bothered to test.
 - `decoys.tsv` — generated: actives of other, dissimilar receptors, property-matched to each active. Plentiful (3,139,682 pairs) and controllable, but an assumption. Nobody checked that these do not bind.
 
 `measured.tsv` is what keeps the two from mixing. Any compound with *any* ChEMBL record against a target — active, inactive, weak, uninformative — is barred from being that target's decoy, because guessing about a pair someone has direct evidence for is indefensible. The benchmark is scored on the generated decoys; the verified inactives sit alongside so a harder, assumption-free evaluation can be built from them.
@@ -190,7 +190,7 @@ chembl-curator curate --database chembl_36.db --config config.json --output $DAT
 chembl-curator curate --create-config myconfig.json   # write an example config
 ```
 
-Every field of `config.json` is applied; there are no silently-on defaults to remember. The shipped file:
+Every field of `config.json` is applied; there are no silently enabled defaults. The shipped file:
 
 ```json
 {
@@ -286,7 +286,7 @@ A compound measured against this target is never a decoy for it, whatever the ou
 
 Property windows: ±50 Da MW, ±2 cLogP, ±50 Å² TPSA, ±2 HBD, ±2 HBA, ±1 aromatic ring.
 
-**Two similarity bars, and they are not equal.** 0.3 applies to the active a decoy is paired with. 0.5 applies to the target's whole **reference set**: every active in `actives.tsv`, every weak binder in `weak.tsv`, and every cocrystal ligand bound in the pocket the target is defined on. 317,084 fingerprints over 1,506 targets, 210.5 each.
+**Two similarity bars, and they are not equal.** 0.3 applies to the active a decoy is paired with. 0.5 applies to the target's whole **reference set**: every active in `actives.tsv`, every weak binder in `weak.tsv`, and every co-crystallized ligand in the target's defining pocket. 317,084 fingerprints over 1,506 targets, 210.5 each.
 
 Each member is there for a reason the others do not cover:
 
@@ -318,7 +318,7 @@ chembl-curator pocket-leakage --data-dir $DATA --cache external_pockets.npz --wo
 
 `external_pockets.npz` is in the repository, so `pocket-leakage` runs without PDBbind or BioLiP on disk.
 
-**The result is reported, not filtered.** Cutting the test set on pocket RMSD removes the data-rich targets: a 1.0 Å cut takes 14% of the test targets but 22% of the actives, because a fold that has been drugged hard is also one those sets hold many structures of. 188 test targets sit within 2 Å of an external pocket and not one of them is the same protein, by construction — the split already guarantees no test target has a homolog at 0.4 identity, so every one of these is a geometric match between unrelated sequences. Stage 8 carries the number into `chembl_targets.tsv` so a benchmark can be scored overall and on a pocket-novel subset.
+**The result is reported, not filtered.** Cutting the test set on pocket RMSD removes the data-rich targets: a 1.0 Å cut takes 14% of the test targets but 22% of the actives, because a heavily targeted fold is also one those sets hold many structures of. 188 test targets sit within 2 Å of an external pocket and not one of them is the same protein, by construction — the split already guarantees no test target has a homolog at 0.4 identity, so every one of these is a geometric match between unrelated sequences. Stage 8 carries the number into `chembl_targets.tsv` so a benchmark can be scored overall and on a pocket-novel subset.
 
 ### Stage 8: `split`
 
@@ -330,7 +330,7 @@ chembl-curator split --data-dir $DATA --external-fasta my.fa # your own referenc
 
 A target is kept out of the test set if any of three rules fires. All three are sequence or identifier rules; pocket geometry is never used to decide a split.
 
-1. **Sequence homology**, 978 targets. An external entry aligns at 0.4 identity or better over at least 80% of that external sequence. Coverage is measured on the external side because what gets crystallized is a domain while a ChEMBL target is a whole UniProt entry; measuring over the query let 120 targets into the test set with their own PDB entry sitting in BioLiP.
+1. **Sequence homology**, 978 targets. An external entry aligns at 0.4 sequence identity or higher over at least 80% of that external sequence. Coverage is measured on the external side because what gets crystallized is a domain while a ChEMBL target is a whole UniProt entry; measuring over the query let 120 targets into the test set with their own PDB entry sitting in BioLiP.
 2. **Shared structure**, 680 targets. The target was built from a PDB entry those sets hold. Alignment cannot be relied on here: MMseqs2 finds only a 31-residue alignment between IGF2R's 2,491 residues and its 182-residue PDBbind construct.
 3. **Proximity to train**, 3 targets. Iterated to a fixed point.
 
@@ -361,7 +361,8 @@ chembl-q-data/
 ├── train.txt / test.txt           # one line per active, with a sampling weight
 ├── chembl_targets.tsv             # split, counts, the external pocket match,
 │                                 #   and the pocket-cofactor columns for all 1,506
-├── benchmark/                     # the released evaluation set, see above
+├── benchmark/                     # local build output, repackaged as
+│   │                              #   chembl-q/{core,full}/ for release
 │   ├── targets.tsv                #   425 rows, subset flags, pocket columns
 │   ├── screen/{UniProt}.tsv       #   chembl_id, label, smiles, decoy_for
 │   └── README.md
@@ -449,4 +450,6 @@ pytest tests/ -q
 
 ## License
 
-Provided as-is for research purposes.
+The dataset archives are released under CC BY-SA 4.0, inherited from ChEMBL,
+whose share-alike condition carries into anything derived from it. The pipeline
+code in this repository is provided as-is for research purposes.

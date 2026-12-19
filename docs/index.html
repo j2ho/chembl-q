@@ -241,15 +241,15 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
         Virtual screening models are trained on PDBbind or BioLiP and then evaluated on DUD-E,
         DEKOIS&nbsp;2.0 or LIT-PCBA. Those benchmarks were assembled from targets that have
         crystal structures, which is the same criterion that placed those targets in PDBbind and
-        BioLiP. Measuring the overlap with a single pipeline, we find that 99&ndash;100% of their
+        BioLiP. Measuring the overlap with a single pipeline, we find that 98&ndash;100% of their
         targets have a sequence homolog in the training sets and 93&ndash;100% have a binding
-        pocket within 1&nbsp;&Aring;, at a median distance of 0.00&nbsp;&Aring; &mdash; the same
+        pocket within 1&nbsp;&Aring;, at a median pocket RMSD of 0.00&nbsp;&Aring; &mdash; the same
         deposited structure.
       </p>
       <p>
         ChEMBL-Q separates the two. It curates 1,506 single-pocket targets from ChEMBL&nbsp;36
         &mdash; each a protein with at least one deposited structure in which a single
-        ligand-binding site is occupied, so the pocket is defined without ambiguity. Of those, 1,081 are offered for training and are exactly the ones those sets
+        ligand-binding site is occupied, so the pocket is defined without ambiguity. Of those, 1,081 are offered for training and are the ones covered by, or homologous to, those sets
         already cover; 425 are held back, and none has a homolog in PDBbind, in BioLiP, or in
         the training split. Assignment to the benchmark is decided on sequence identity and on shared
         PDB entries alone. Pocket geometry is measured afterwards and reported, never used to
@@ -257,17 +257,17 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
       </p>
       <p>
         The dataset ships 282,829 actives, 60,701 experimentally measured inactives and
-        25,964 weak binders, all kept in separate files from the 3,139,682 generated
-        decoys, plus every similarity measurement behind the split. Decoys here are
+        25,964 weak binders, all kept in separate files from the 3,139,682 artificial decoy
+        assignments, plus every similarity measurement behind the split. Decoys here are
         actives of dissimilar receptors, property-matched to the active they are
         assigned to and never drawn from compounds with a recorded measurement against
         the target. A decoy also has to stay below ECFP4 Tanimoto 0.5 against
         everything the target is known to bind: all of its actives, its weak binders
-        and every ligand crystallized in the pocket it is defined on.
+        and every ligand co-crystallized in its defining pocket.
       </p>
       <p class="headline">
         <strong>Score on the 125 held-out targets with at least five actives</strong> &mdash;
-        7,913 actives and 234,442 decoys, a median of 17 actives per target. That is 29% of the
+        7,913 actives and 234,442 decoy assignments, a median of 17 actives per target. That is 29% of the
         held-out targets and 95% of the compounds, because 208 of the 425 have exactly one
         active, where a per-target AUC reduces to the rank of a single compound. All 425 ship; two narrower subsets
         are flagged. <a href="#benchmark">The benchmark set &rarr;</a>
@@ -308,7 +308,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
     <h3>Pocket</h3>
     <figure>
       <div class="scroll"><table>
-        <caption>Table 2. Targets with a training pocket within 1&nbsp;&Aring;, median distance in brackets.
+        <caption>Table 2. Targets with a training pocket within 1&nbsp;&Aring;, median pocket RMSD in brackets.
           Shares are over the targets a pocket distance exists for, meaning at least 15 pocket
           residues: 380 of 425 for ChEMBL-Q, 14 of 15 for LIT-PCBA.</caption>
         <thead><tr><th>Benchmark</th><th class="r">Targets</th><th class="r">PDBbind</th><th class="r">+ BioLiP</th><th class="r">ChEMBL-Q train</th><th class="r">All three</th></tr></thead>
@@ -336,7 +336,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
       or identifier rules.</p>
       <p>
         <strong>Sequence homology</strong> (978 targets). An entry in PDBbind or BioLiP aligns to
-        the target at 0.4 identity or better over at least 80% of <em>that entry's</em> sequence.
+        the target at 0.4 sequence identity or higher over at least 80% of <em>that entry's</em> sequence.
         <span class="dim">Which of the two sequences the 80% is measured over decides the rule. A
         crystal structure is usually a single domain while a ChEMBL target is a whole protein, so a
         300-residue structure can cover 20% of a 1,500-residue target and still be the same
@@ -434,8 +434,8 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
       </p>
       <p>
         Cutting the benchmark on pocket distance would remove the targets that carry the data: a
-        1.0&nbsp;&Aring; cut takes 13% of the targets but 22% of the actives, because a fold that
-        has been drugged hard is also one the structural databases hold many copies of. The
+        1.0&nbsp;&Aring; cut takes 14% of the targets but 22% of the actives, because a fold that
+        is heavily targeted is also one the structural databases hold many copies of. The
         distance is therefore published per target in <code>chembl_targets.tsv</code> and left to
         the reader.
       </p>
@@ -527,7 +527,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
       <p>
         Everything needed to score a model is in the archive's <code>core/</code>: a target
         table, a labeled screening list per target, the receptor model each pocket is defined
-        on, and the pocket centres. Every table is TSV carrying SMILES, so nothing has to be
+        on, and the pocket centers. Every table is TSV carrying SMILES, so nothing has to be
         reconstructed and no Python pickle has to be opened.
       </p>
     </div>
@@ -535,7 +535,7 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
                                       <span class="c">same-family decoys, the pocket's ligand</span>
 chembl-q/core/screen/{UniProt}.tsv    <span class="c">chembl_id, label, smiles, decoy_for</span>
 chembl-q/core/receptors/{UniProt}.pdb <span class="c">the model the pocket is defined on</span>
-chembl-q/core/pockets.tsv             <span class="c">pocket centre, from the ranked structure's ligand</span>
+chembl-q/core/pockets.tsv             <span class="c">pocket center, from the ranked structure's ligand</span>
 chembl-q/full/                        <span class="c">the same four, for all 425 targets</span>
 chembl-q/subsets/*.txt                <span class="c">id lists: core_125, strict_2A_52, pocket_2A_237,</span>
                                       <span class="c">pocket_1A_366, noncofactor_393, featurized_125</span>
@@ -567,7 +567,7 @@ chembl-q/subsets/*.txt                <span class="c">id lists: core_125, strict
     <figure>
       <div class="scroll"><table>
         <caption>Table 4. The held-out set and the three subsets flagged in
-          <code>benchmark/targets.tsv</code>.</caption>
+          <code>chembl-q/full/targets.tsv</code>.</caption>
         <thead><tr><th>Subset</th><th class="r">Targets</th><th class="r">Actives</th><th class="r">Decoy assignments</th><th class="r">Median actives</th><th class="r">Same-family decoys</th></tr></thead>
         <tbody>
           <tr><td>Everything held out</td><td class="r">425</td><td class="r">8,367</td><td class="r">247,213</td><td class="r">2</td><td class="r">4,980 <span class="dim">(2.0%)</span></td></tr>
@@ -693,7 +693,7 @@ chembl-q/subsets/*.txt                <span class="c">id lists: core_125, strict
         <caption>Table 5. The three archives.</caption>
         <thead><tr><th>Archive</th><th class="r">Compressed</th><th class="r">Raw</th><th class="r">Files</th><th>Contents</th></tr></thead>
         <tbody>
-          <tr class="hl"><td class="k">benchmark<br><span class="note" style="font-weight:400">chembl-q-benchmark.tar.gz</span></td><td class="r">44.4 MB</td><td class="r">188.6 MB</td><td class="r">1,111</td><td>Target tables, screening lists, receptor models and pocket centres: a 125-target <code>core/</code>, the <code>full/</code> 425, and the subset id lists.</td></tr>
+          <tr class="hl"><td class="k">benchmark<br><span class="note" style="font-weight:400">chembl-q-benchmark.tar.gz</span></td><td class="r">44.4 MB</td><td class="r">188.6 MB</td><td class="r">1,111</td><td>Target tables, screening lists, receptor models and pocket centers: a 125-target <code>core/</code>, the <code>full/</code> 425, and the subset id lists.</td></tr>
           <tr><td class="k">curation<br><span class="note" style="font-weight:400">chembl-q-curation.tar.gz</span></td><td class="r">44.8 MB</td><td class="r">167.6 MB</td><td class="r">15,071</td><td>Per target: actives, measured inactives, the full tested list, decoys and weak binders, plus the dataset-level similarity tables.</td></tr>
           <tr><td class="k">aligned-structures<br><span class="note" style="font-weight:400">chembl-q-aligned-structures.tar.gz</span></td><td class="r">1.3 GB</td><td class="r">5.6 GB</td><td class="r">45,775</td><td>Every structure superposed onto the target's model. The one part a user cannot regenerate.</td></tr>
         </tbody>
@@ -704,7 +704,7 @@ chembl-q/subsets/*.txt                <span class="c">id lists: core_125, strict
         Raw PDB entries are not shipped. They are 42&nbsp;GB and they belong to the PDB, so
         each target carries a <code>pdbid.list</code> and a fetch script instead; only the
         superposed coordinates, which depend on our own models, are ours to distribute.
-        There is no DOI yet. One is minted at publication, because minting it now would freeze
+        There is no DOI yet; one will be minted upon publication, because minting it now would freeze
         the record against the corrections a dataset still under review is likely to need.
       </p>
     </div>
