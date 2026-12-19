@@ -3,6 +3,8 @@
   <img src="docs/chemblq.png" width="300"/>
 
   <a href="https://j2ho.github.io/chembl-q/">Project Webpage</a>
+  &nbsp;&middot;&nbsp;
+  <a href="https://huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark">Dataset on Hugging Face</a>
 </div>
 
 A pipeline that curates ChEMBL into a virtual screening benchmark, and a dataset built with it.
@@ -30,11 +32,9 @@ test     425 targets    8,367 actives   median  2 per target
 
 The 282,829 is every active. The per-split counts are clustered representatives, 106,052 of them, which is what a decoy block is attached to.
 
-**What the test split guarantees.** No test target has a PDBbind or BioLiP homolog at 0.4 identity, none was built from a PDB entry those sets hold, and none is within 0.4 identity of a training sequence. Median pocket RMSD from a test pocket to its closest external pocket is 2.01 Å, against 0.25 Å for train — a consequence of the sequence rules, since no split decision is made on geometry.
+No test target has a PDBbind or BioLiP homolog at 0.4 sequence identity, none was built from a PDB entry those sets hold, and none is within 0.4 of a training sequence. The split is on targets, not compounds: 14.7% of the held-out compounds are also in the clustered training list, so run a ligand-only control before attributing performance to structure.
 
-**What it does not guarantee.** The split is on targets, not compounds. 14.7% of the held-out compounds are also in the shipped clustered training list (`train.txt`), and 29.9% share a Murcko scaffold with one. Run a ligand-only control before attributing performance to structure; the per-target `actives.tsv` files are there to build a compound-disjoint evaluation from if you need one.
-
-Pocket novelty is reported, not enforced: `chembl_targets.tsv` carries each target's distance to its closest PDBbind or BioLiP pocket, and `pass_pocket_*` turns that into a flag. Filtering on it would remove the data-rich targets, because a heavily targeted fold is also one those sets hold many structures of, so the choice is left to you. Note that the flags count a missing distance as a pass.
+Pocket novelty is reported rather than enforced, and the rest of the overlap that remains is measured on the [project webpage](https://j2ho.github.io/chembl-q/#results).
 
 ---
 
@@ -67,26 +67,9 @@ label = active   a binder, exact measurement at or below 10 µM
 | + no pocket within 1 Å      |      97 |   6,120 | 180,932 |             17 | 3,260 (1.8%) |
 | strict (`pass_strict_2A`)   |      52 |   3,343 |  98,305 |           22.5 | 2,443 (2.5%) |
 
-The strict set drops every target whose pocket comes within 2 Å of a PDBbind or BioLiP one, and then asks for five actives whose Murcko scaffold appears nowhere in the training split. Note what that second condition is and is not: it filters *targets*, not actives, so the 3,343 actives of those 52 targets include 509 whose scaffold a model may have seen. Report the primary set; use the strict set to show a result is not an artifact of the overlap that remains.
+The strict set additionally drops every target whose pocket comes within 2 Å of a PDBbind or BioLiP one, then asks for five actives whose Murcko scaffold appears nowhere in the training split. That second condition filters targets rather than actives, so 509 of those 3,343 actives do have a scaffold a model may have seen.
 
-Four things the table does not say. Decoys and measured inactives are different claims and should not be pooled — a decoy is an assumption, an inactive is a measurement, and there are 7,320 of the latter against 247,213 decoy assignments.
-
-`n_actives_organic_only` counts the actives a conventional featurizer can read: two targets (P0A9P4, P36776) are almost entirely selenium or boronic-acid chemistry, which MMFF94 has no parameters for. They are recorded rather than removed, because which elements a model can read is the model's property, not the target's.
-
-`n_decoys_same_family` is the honest caveat. A decoy is an active of a receptor dissimilar to this one by sequence identity and pocket RMSD, but 2.0% of assignments are still a documented active of a target sharing this one's full ChEMBL protein classification path. Neither bar can reach them: 97.75% already have a usable pocket RMSD, so it is not a coverage gap, and 85% survive relaxing sequence identity to 0.4 **and** pocket RMSD to 3.0 Å. The column is reported rather than filtered, and the per-target spread is what matters far more than the average. Across the 425 the median target is at **0%** and 240 of them are exactly zero; the mean is 2.8% because a handful are badly affected. Within the scoring set of 125: median 0.67%, 43 targets clean, 90th percentile 12.0%, and P56389 at 42.1%. Q9Y6N5 sits at 19.0% and is in the strict 52. So a per-target number worth leaning on should be read against that target's own figure, never against the 2.0% aggregate.
-
-`pass_pocket_noncofactor` is the one to check before trusting a per-target result. The dataset's premise is that a target's actives bind the pocket it defines, and for 11 of the 125 nothing in the data supports that: every structure's pocket was taken from a tightly bound prosthetic group (heme, FAD, FMN, PLP, TPP or an iron-sulfur cluster). A cofactor stays bound and is not what a drug displaces. `pocket_cofactor_status` says which of two situations applies, because they are not the same problem:
-
-| status | meaning | targets | in the 125 | in the strict 52 |
-|--------|---------|--------:|-----------:|-----------------:|
-| `displaced` | a drug-like ligand is in some structure but the cofactor won the per-structure ranking | 60 | 6 | 2 |
-| `unverifiable` | no structure of the target holds a drug-like ligand at all | 27 | 5 | 1 |
-
-**The `displaced` pockets are wrong now and will move.** A release that rebuilds pockets will put them on the drug, so those are exactly the targets whose numbers change between releases. The `unverifiable` ones never will: there is nothing to move them to.
-
-Dropping all eleven leaves **114** and **49**. Report the 125, and quote the 114 alongside it if a reviewer would otherwise wonder.
-
-The flag does not fire where a cofactor site genuinely is the drug site. For cytochromes P450, the nitric oxide synthase oxygenase domain, aromatase and the peroxidases, inhibitors stack on the cofactor's distal face, and all 26 such accessions have a drug-bound structure, which puts them in `displaced` rather than `unverifiable`. What `unverifiable` catches is globins, electron-transfer cytochromes, and cases like DHODH whose drug site is a separate channel.
+Four columns of `targets.tsv` carry caveats worth reading before you quote a per-target number: `n_decoys_same_family` (decoys that are actives of a same-classification receptor), `pass_pocket_noncofactor` and `pocket_cofactor_status` (targets whose pocket was taken from a bound cofactor), and `n_actives_organic_only` (actives a conventional featurizer can read). What each one measures, how far it reaches, and what to do about it are on the [project webpage](https://j2ho.github.io/chembl-q/#benchmark).
 
 ---
 
@@ -298,7 +281,7 @@ Measured **inactives** are deliberately absent. They are confirmed non-binders, 
 
 The bars cannot both be 0.3: the pool is close to saturated — demand runs at 95.8% of what the reuse cap allows — and refilling a 0.3 cut needs twice the spare capacity, so the run would underfill rather than substitute. 0.5 is affordable, and the fingerprint is built without chirality, so a stereoisomer of a known binder scores 1.0 and is caught. Against the previous 0.9-on-representatives rule this removes 26,856 assignments (0.855%), of which 3,033 were above 0.7; underfill moved from 2,083 actives to 2,086.
 
-The shipped build was checked against the rule rather than assumed to follow it. Over all 3,139,682 assignments: none exceed 0.5 against the reference set, none duplicate a cocrystal ligand exactly, and none are a non-representative active of a receptor-similar target. The same check on the previous build found 26,856, 14 and 13,030 respectively.
+The shipped build was verified against these rules rather than assumed to follow them; the audit is on the [project webpage](https://j2ho.github.io/chembl-q/#method).
 
 `--max-selection-count` is derived as `ceil(total_actives × max_decoys / pool_size) + 1` unless given. Pin it only to reproduce a specific build: a value carried over from a run with a different pool underfills silently. The log reports the value in force, the derived value, and the demand/capacity ratio.
 
@@ -318,7 +301,7 @@ chembl-curator pocket-leakage --data-dir $DATA --cache external_pockets.npz --wo
 
 `external_pockets.npz` is in the repository, so `pocket-leakage` runs without PDBbind or BioLiP on disk.
 
-**The result is reported, not filtered.** Cutting the test set on pocket RMSD removes the data-rich targets: a 1.0 Å cut takes 14% of the test targets but 22% of the actives, because a heavily targeted fold is also one those sets hold many structures of. 188 test targets sit within 2 Å of an external pocket and not one of them is the same protein, by construction — the split already guarantees no test target has a homolog at 0.4 identity, so every one of these is a geometric match between unrelated sequences. Stage 8 carries the number into `chembl_targets.tsv` so a benchmark can be scored overall and on a pocket-novel subset.
+**The result is reported, not filtered.** The distance goes into `chembl_targets.tsv` and `pass_pocket_*`, so a benchmark can be scored overall and on a pocket-novel subset. Note that those flags count a missing distance as a pass. Why filtering on it is a bad default is on the [project webpage](https://j2ho.github.io/chembl-q/#results).
 
 ### Stage 8: `split`
 
