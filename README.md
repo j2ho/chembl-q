@@ -32,9 +32,9 @@ The 282,829 is every active. The per-split counts are clustered representatives,
 
 **What the test split guarantees.** No test target has a PDBbind or BioLiP homolog at 0.4 identity, none was built from a PDB entry those sets hold, and none is within 0.4 identity of a training sequence. Median distance from a test pocket to its closest external pocket is 2.01 Å, against 0.25 Å for train — a consequence of the sequence rules, since no split decision is made on geometry.
 
-**What it does not guarantee.** The split is on targets, not compounds. Of the 7,188 distinct compounds the held-out lists draw on, 14.7% are also in the shipped training list (`train.txt`, the cluster representatives a model actually trains on) and 29.9% share a Murcko scaffold with one; against every active of those 1,081 targets, clustered or not, 17.8% and 31.6%. Quote the basis along with the number, because the two differ by 3 points. Run a ligand-only control before attributing performance to structure; the per-target `actives.tsv` files are there to build a compound-disjoint evaluation from if you need one.
+**What it does not guarantee.** The split is on targets, not compounds. 14.7% of the held-out compounds are also in the shipped training list, and 29.9% share a Murcko scaffold with one. Run a ligand-only control before attributing performance to structure; the per-target `actives.tsv` files are there to build a compound-disjoint evaluation from if you need one.
 
-Pocket novelty is reported, not enforced: 188 of the 380 test targets with an external match have a pocket within 2 Å of a PDBbind or BioLiP one, 59 within 1 Å. Filtering on it would remove the data-rich targets, because a fold that has been drugged hard is also one those sets hold many structures of, so `chembl_targets.tsv` carries the per-target distance and leaves the choice to you.
+Pocket novelty is reported, not enforced: `chembl_targets.tsv` carries each target's distance to its closest PDBbind or BioLiP pocket, and `pass_pocket_*` turns that into a flag. Filtering on it would remove the data-rich targets, because a heavily targeted fold is also one those sets hold many structures of, so the choice is left to you. Note that the flags count a missing distance as a pass.
 
 ---
 

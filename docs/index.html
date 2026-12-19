@@ -309,15 +309,14 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
     <figure>
       <div class="scroll"><table>
         <caption>Table 2. Targets with a training pocket within 1&nbsp;&Aring;, median distance in brackets.
-          ChEMBL-Q drops to 380 here because 45 of the 425 have too small a pocket for the
-          matched-residue minimum to be reachable; every one of the 425 has a sequence, which is
-          why Table 1 covers them all.</caption>
+          Shares are over the targets a pocket distance exists for, meaning at least 15 pocket
+          residues: 380 of 425 for ChEMBL-Q, 14 of 15 for LIT-PCBA.</caption>
         <thead><tr><th>Benchmark</th><th class="r">Targets</th><th class="r">PDBbind</th><th class="r">+ BioLiP</th><th class="r">ChEMBL-Q train</th><th class="r">All three</th></tr></thead>
         <tbody>
           <tr><td>DUD-E</td><td class="r">102</td><td class="r">92.2 <span class="dim">[0.00]</span></td><td class="r">100 <span class="dim">[0.00]</span></td><td class="r">52.9 <span class="dim">[0.91]</span></td><td class="r hl">100 <span class="dim">[0.00]</span></td></tr>
           <tr><td>DEKOIS 2.0</td><td class="r">81</td><td class="r">90.1 <span class="dim">[0.00]</span></td><td class="r">98.8 <span class="dim">[0.00]</span></td><td class="r">59.3 <span class="dim">[0.70]</span></td><td class="r hl">98.8 <span class="dim">[0.00]</span></td></tr>
-          <tr><td>LIT-PCBA</td><td class="r">14</td><td class="r">78.6 <span class="dim">[0.13]</span></td><td class="r">92.9 <span class="dim">[0.00]</span></td><td class="r">42.9 <span class="dim">[1.17]</span></td><td class="r hl">92.9 <span class="dim">[0.00]</span></td></tr>
-          <tr><td>ChEMBL-Q test</td><td class="r">380</td><td class="r">12.4 <span class="dim">[2.18]</span></td><td class="r">15.5 <span class="dim">[2.01]</span></td><td class="r">10.5 <span class="dim">[2.40]</span></td><td class="r hl">19.5 <span class="dim">[1.94]</span></td></tr>
+          <tr><td>LIT-PCBA</td><td class="r">15</td><td class="r">78.6 <span class="dim">[0.13]</span></td><td class="r">92.9 <span class="dim">[0.00]</span></td><td class="r">42.9 <span class="dim">[1.17]</span></td><td class="r hl">92.9 <span class="dim">[0.00]</span></td></tr>
+          <tr><td>ChEMBL-Q test</td><td class="r">425</td><td class="r">12.4 <span class="dim">[2.18]</span></td><td class="r">15.5 <span class="dim">[2.01]</span></td><td class="r">10.5 <span class="dim">[2.40]</span></td><td class="r hl">19.5 <span class="dim">[1.94]</span></td></tr>
         </tbody>
       </table></div>
       <figcaption>
@@ -423,16 +422,11 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
     <h3>Pockets</h3>
     <div class="text">
       <p>
-        380 of the 425 benchmark targets yield a superposition against PDBbind or BioLiP that
-        meets the 15-matched-residue minimum; the remaining 45 do not, and no distance is reported
-        for them. That split is almost entirely pocket size rather than pocket novelty: the 380
-        hold 17 to 112 residues within 8&nbsp;&Aring; of their ligand, median 45, while 36 of the
-        45 hold fewer than 15 and so cannot match 15 however similar they are. Read the subset
-        flags with that in mind: <code>pass_pocket_1A</code> and <code>pass_pocket_2A</code> count
-        an absent distance as a pass, so an unmeasured pocket is scored as a distant one. That is
-        7 of the recommended 125 and 4 of the strict 52, but 45 of the 237 that clear the
-        2&nbsp;&Aring; bar, which is the subset most likely to be quoted as evidence of pocket
-        novelty. Of the 380, 188 lie within 2&nbsp;&Aring; of a pocket in those sets, and none is
+        A pocket distance needs at least 15 matched residues, which 380 of the 425 reach; the
+        other 45 have too small a pocket and carry no distance. One consequence to know before
+        filtering: <code>pass_pocket_1A</code> and <code>pass_pocket_2A</code> count a missing
+        distance as a pass, so read them as <em>outside the cutoff, or not measured</em>.
+        Of the 380, 188 lie within 2&nbsp;&Aring; of a pocket in those sets, and none is
         the same protein: none shares a PDB entry, 119 give no sequence alignment at all with the
         entry they matched, and among the 69 that do, median identity is 0.31. These are conserved sites in diverged
         families &mdash; nucleotide and cofactor pockets, and the aminergic receptor site in the
