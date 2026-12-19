@@ -32,7 +32,7 @@ The 282,829 is every active. The per-split counts are clustered representatives,
 
 **What the test split guarantees.** No test target has a PDBbind or BioLiP homolog at 0.4 identity, none was built from a PDB entry those sets hold, and none is within 0.4 identity of a training sequence. Median distance from a test pocket to its closest external pocket is 2.01 Å, against 0.25 Å for train — a consequence of the sequence rules, since no split decision is made on geometry.
 
-**What it does not guarantee.** The split is on targets, not compounds. 19.1% of test actives are also train actives and 31.1% share a Murcko scaffold with one. Run a ligand-only control before attributing performance to structure; the per-target `actives.tsv` files are there to build a compound-disjoint evaluation from if you need one.
+**What it does not guarantee.** The split is on targets, not compounds. Of the 7,188 distinct compounds the held-out lists draw on, 14.7% are also in the shipped training list (`train.txt`, the cluster representatives a model actually trains on) and 29.9% share a Murcko scaffold with one; against every active of those 1,081 targets, clustered or not, 17.8% and 31.6%. Quote the basis along with the number, because the two differ by 3 points. Run a ligand-only control before attributing performance to structure; the per-target `actives.tsv` files are there to build a compound-disjoint evaluation from if you need one.
 
 Pocket novelty is reported, not enforced: 188 of the 380 test targets with an external match have a pocket within 2 Å of a PDBbind or BioLiP one, 59 within 1 Å. Filtering on it would remove the data-rich targets, because a fold that has been drugged hard is also one those sets hold many structures of, so `chembl_targets.tsv` carries the per-target distance and leaves the choice to you.
 
@@ -40,22 +40,28 @@ Pocket novelty is reported, not enforced: 188 of the 380 test targets with an ex
 
 ## What to score on
 
-The dataset lives at [huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark](https://huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark), in three archives: `chembl-q-benchmark.tar.gz` (44 MB), `chembl-q-curation.tar.gz` (45 MB) and `chembl-q-aligned-structures.tar.gz` (1.3 GB). No DOI until publication. `benchmark/` is the part you need to evaluate a model: a labeled screening list per target, with SMILES, so nothing has to be reconstructed and `compound_pool.pkl` never has to be opened.
+The dataset lives at [huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark](https://huggingface.co/datasets/MotifScreen-dev/motifscreen-benchmark), in three archives: `chembl-q-benchmark.tar.gz` (44 MB), `chembl-q-curation.tar.gz` (45 MB) and `chembl-q-aligned-structures.tar.gz` (1.3 GB). No DOI until publication. `chembl-q-benchmark.tar.gz` is the part you need to evaluate a model, and its `core/` is the recommended 125: a target table, a labeled screening list per target, the receptor model each pocket is defined on, and the pocket centres. Every table is TSV carrying SMILES, so nothing has to be reconstructed and `compound_pool.pkl` never has to be opened.
 
 ```
-benchmark/targets.tsv           425 rows: counts, pocket overlap, subset flags,
-                                same-family decoy count, the pocket's ligand
-benchmark/screen/{UniProt}.tsv  chembl_id, label, smiles, decoy_for
+chembl-q/core/targets.tsv             125 rows: counts, pocket overlap, subset flags,
+                                      same-family decoy count, the pocket's ligand
+chembl-q/core/screen/{UniProt}.tsv    chembl_id, label, smiles, decoy_for
+chembl-q/core/receptors/{UniProt}.pdb the model the pocket is defined on
+chembl-q/core/pockets.tsv             pocket centre, from the ranked structure's ligand
+chembl-q/full/                        the same four, for all 425 targets
+chembl-q/subsets/*.txt                id lists: core_125, strict_2A_52, pocket_2A_237,
+                                      pocket_1A_366, noncofactor_393, featurized_125
+chembl-q/excluded_targets.tsv         targets held out of the benchmark, with the reason
 
 label = active   a binder, exact measurement at or below 10 µM
         decoy    assumed non-binder, an active of a dissimilar receptor
         inactive measured non-binder
 ```
 
-**Score on the 125 targets with at least five actives** (`pass_reps5`). That is 29% of the held-out targets and 95% of the compounds — 208 of the 425 have exactly one active, where a per-target AUC is either 0 or 1 and averaging them reports noise. All 425 ship anyway: one measured active is still a measurement, and a method that ranks one compound against thirty controls may want them.
+**Score on the 125 targets with at least five actives** (`pass_reps5`). That is 29% of the held-out targets and 95% of the compounds — 208 of the 425 have exactly one active, where a per-target AUC reduces to the rank of a single compound and averaging them reports mostly noise. All 425 ship anyway: one measured active is still a measurement, and a method that ranks one compound against thirty controls may want them.
 
-|                             | targets | actives | decoys | median actives | same-family decoys |
-|-----------------------------|--------:|--------:|-------:|---------------:|-------------------:|
+|                             | targets | actives | decoy assignments | median actives | same-family decoys |
+|-----------------------------|--------:|--------:|------------------:|---------------:|-------------------:|
 | everything held out         |     425 |   8,367 | 247,213 |              2 | 4,980 (2.0%) |
 | **at least 5 actives**      | **125** | **7,913** | **234,442** |         **17** | **4,680 (2.0%)** |
 | + no pocket within 1 Å      |      97 |   6,120 | 180,932 |             17 | 3,260 (1.8%) |
@@ -397,17 +403,28 @@ ChEMBL-Q/
 │   ├── config.py               # CurationConfig
 │   ├── curator.py              # stage 1
 │   ├── labeler.py              # active / inactive / contested, no DB access
+│   ├── filters.py              # the compound validity rules
+│   ├── downloader.py           # RCSB and AlphaFold fetching, with the cache
 │   ├── protein_filter.py       # stage 2
 │   ├── active_clusterer.py     # stage 3
 │   ├── compound_pool.py        # stage 4
 │   ├── receptor_similarity.py  # stage 5
 │   ├── pocket_align.py         # order-free pocket superposition
+│   ├── pocket_flags.py         # the pocket-cofactor columns
 │   ├── decoy_selector.py       # stage 6
 │   ├── external_pockets.py     # stage 7
 │   ├── splitter.py             # stage 8
+│   ├── utils.py
 │   └── assets/
 │       ├── excluded_ligands.txt
+│       ├── prosthetic_groups.txt
+│       ├── ccd_smiles.tsv.gz
+│       ├── target_class.tsv.gz
 │       └── external_targets.fasta
+├── tools/                      # release packaging, not part of the pipeline
+│   ├── build_benchmark.py      # writes benchmark/targets.tsv and screen/
+│   ├── add_pocket_columns.py   # backfills the pocket-cofactor columns
+│   └── build_ccd_smiles.py, build_target_class.py, make_v7_layer.py
 ├── tests/                      # pytest, no network needed except the download tests
 ├── config.json
 ├── external_pockets.npz        # 38,825 PDBbind/BioLiP pockets, 17 MB

@@ -442,8 +442,10 @@ a:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent); outline-
       <p>
         The split is on targets, not compounds, and that is where this dataset is weakest.
         Of the 7,188 distinct compounds the held-out lists draw on,
-        <strong>17.8% are also actives of a training target</strong> and 31.6% share a
-        Murcko scaffold with one. Before attributing performance to structure, check what a model
+        <strong>14.7% are also in the shipped training list</strong>
+        (<code>train.txt</code>, the cluster representatives a model actually trains on) and
+        29.9% share a Murcko scaffold with one. Against every active of those 1,081 targets,
+        clustered or not, it is 17.8% and 31.6%. Before attributing performance to structure, check what a model
         scoring the ligands alone achieves on the same lists.
       </p>
     </div>
